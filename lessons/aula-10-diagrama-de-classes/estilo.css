@@ -89,3 +89,5 @@ dialog{background:#fff;color:var(--ink);border:1px solid #a9cabb;border-radius:1
 .question-guide>button{margin-top:9px}
 .extension-content>button{margin:8px 0}
 .completion-card>button{margin:6px 5px 6px 0}
+/* Layout legado: o HTML 1.0 tem apenas PDF/Novo grupo na barra. */
+@media(max-width:1000px){.score-actions:has(#newTeam){grid-template-columns:repeat(2,minmax(0,1fr))}}

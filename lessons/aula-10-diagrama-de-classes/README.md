@@ -27,3 +27,7 @@ O roteiro, os modelos, a base de origem e o gabarito ficam em [docs/aula10](../.
 ### Revisão 1.1 — 01/12/2026
 
 Aprimoramentos no percurso e na consulta móvel: seleção da trilha antes do início, barra compacta de navegação e nota, apoio recolhível nas questões, leitura de registros em cartões, descrição das relações nos dois sentidos, retorno rápido à atividade e evolução. O contrato de avaliação continua v1.0, com progressos, questões, alternativas, gabarito, modelos e PDFs preservados. Consulte [a revisão pedagógica e de usabilidade](../../docs/aula10/REVISAO-PEDAGOGICA-USABILIDADE-v1.1.md).
+
+### Revisão 1.1.1 — correção de cache
+
+A inicialização aceita o HTML v1.0 eventualmente retido no cache; o HTML novo usa um nome de arquivo JS versionado. Não houve mudança no estado ou contrato de avaliação. [Registro da correção](../../docs/aula10/CORRECAO-CACHE-v1.1.1.md).

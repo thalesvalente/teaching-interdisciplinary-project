@@ -73,7 +73,17 @@ async function run(){
   assert.equal(S.persisted(restored).tracks.eda.enrollments[0].value,'');
   const portal=fs.readFileSync(path.join(root,'index.html'),'utf8');assert(portal.includes('id="aula-09"')&&portal.includes('id="aula-10"'));
   const html=fs.readFileSync(path.join(lesson,'laboratorio.html'),'utf8');const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
-  for(const m of html.matchAll(/(?:src|href)="\.\/([^"]+\.(?:js|css))"/g))assert(fs.existsSync(path.join(lesson,m[1])));
+  for(const m of html.matchAll(/(?:src|href)="\.\/([^"?]+\.(?:js|css))(?:\?[^"]*)?"/g))assert(fs.existsSync(path.join(lesson,m[1])));
+  // A versão HTML 1.0 em cache não contém os seis atalhos introduzidos na revisão.
+  const app=fs.readFileSync(path.join(lesson,'laboratorio.js'),'utf8');
+  const immutable=html.match(/src="\.\/(laboratorio-r[0-9]+\.js)"/);
+  assert(immutable,'HTML revisado requer JS com caminho versionado');
+  assert.equal(fs.readFileSync(path.join(lesson,immutable[1]),'utf8'),app);
+  for(const id of ['beginActivity','quickActivity','backActivity','quickMissions','quickReference','openReference']){
+    assert(!app.includes("$('"+id+"').addEventListener"),'Controle opcional obrigatório em HTML legado: '+id);
+    assert(app.includes("$('"+id+"')?.addEventListener"),'Atalho sem proteção de compatibilidade: '+id);
+  }
+  assert(ids.includes('initStatus')&&app.includes("if($('initStatus'))$('initStatus').hidden=true"));
   console.log('PASS: 32 questões, 23 diagramas, 16 pontuações por trilha, registros canônicos, validação, persistência e 10 PDFs gerados.');
 }
 run().catch(e=>{console.error(e);process.exitCode=1;});

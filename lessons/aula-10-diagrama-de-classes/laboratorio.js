@@ -22,12 +22,14 @@
   function resumeActivity(){scrollFocus(current().phase==='study'?$('study'):$('question'));}
   function openReference(){scrollFocus($('reference'));}
   function openEvolution(){const panel=$('extension').querySelector('.extension-panel');if(panel){panel.open=true;scrollFocus(panel.querySelector('summary'));}}
-  $('beginActivity').addEventListener('click',resumeActivity);
-  $('quickActivity').addEventListener('click',resumeActivity);
-  $('backActivity').addEventListener('click',resumeActivity);
-  $('quickMissions').addEventListener('click',()=>scrollFocus($('missionNav')));
-  $('quickReference').addEventListener('click',openReference);
-  $('openReference').addEventListener('click',openReference);
+  // A página v1.0 pode ainda estar em cache quando o GitHub Pages já serve os recursos novos.
+  // Os atalhos introduzidos na v1.1 são opcionais: sua ausência não impede a inicialização.
+  $('beginActivity')?.addEventListener('click',resumeActivity);
+  $('quickActivity')?.addEventListener('click',resumeActivity);
+  $('backActivity')?.addEventListener('click',resumeActivity);
+  $('quickMissions')?.addEventListener('click',()=>scrollFocus($('missionNav')));
+  $('quickReference')?.addEventListener('click',openReference);
+  $('openReference')?.addEventListener('click',openReference);
   const note=(text,cls='muted')=>el('p',cls,text);
   const strong=(text)=>el('strong','',text);
   function highlight(text){
@@ -425,4 +427,5 @@
     state.tracks[state.track]=S.freshTrack(state.track);selected=null;$('pdfStatus').textContent='';$('pdfStatus').classList.remove('error');$('identityDetails').open=false;renderIdentity();renderAll(true);save();$('team').focus();
   });
   renderIdentity();renderAll(true);save();
+  if($('initStatus'))$('initStatus').hidden=true;
 })();
