@@ -34,4 +34,4 @@ A inicialização aceita o HTML v1.0 eventualmente retido no cache; o HTML novo 
 
 ### Slides interativos — Aula 10
 
-[Abrir slides](slides.html). 27 telas com duas trilhas, exemplos guiados do laboratório, checagens formativas sem nota, diagramas ampliáveis e notas do professor (N). Use as setas, a lista de páginas e F para tela cheia. Em telas estreitas, modo de leitura vertical. O HTML é autônomo e a navegação dos slides não altera a atividade, o gabarito, o progresso ou o PDF. [Roteiro e verificação](../../docs/aula10/SLIDES-ROTEIRO-E-QA.md).
+[Abrir slides](slides.html). 31 telas com duas trilhas, exemplos guiados do laboratório, checagens formativas sem nota (incluindo três casos contrastantes de associação/agregação/composição), diagramas ampliáveis e notas do professor (N). Use as setas, a lista de páginas e F para tela cheia. Em telas estreitas, modo de leitura vertical. O HTML é autônomo e a navegação dos slides não altera a atividade, o gabarito, o progresso ou o PDF. [Roteiro e verificação](../../docs/aula10/SLIDES-ROTEIRO-E-QA.md).

@@ -14,9 +14,10 @@ for(const [k,track] of Object.entries(C.tracks)){
 }
 assert.equal(views,21);assert.equal(steps,18);
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(script);
-assert.equal((script.match(/\{phase:'(?:Abertura|Missão [1-4]|Fechamento)'/g)||[]).length,27);
+assert.equal((script.match(/\{phase:'(?:Abertura|Missão [1-4]|Fechamento)'/g)||[]).length,31);
 for(let i=0;i<4;i++)assert(script.includes('body:()=>bridge('+i+')'));
 assert(html.includes('laboratorio.html?rev=111'));assert(!/<script\s+src=/.test(html));assert(!/<link\s+[^>]*rel=["']stylesheet/.test(html));
 assert(script.includes("KEY='ppi-a10-slides-v1'"));assert(!script.includes('PPI-A10-PDF'));
+for(const marker of ["relationshipCard('association','Professor','Disciplina'","relationshipCard('aggregation','Playlist','Música'","relationshipCard('composition','Pedido','ItemPedido'","id:'rel-assoc'","id:'rel-agreg'","id:'rel-comp'","data-relcase","layoutRev:2"])assert(script.includes(marker),marker);
 const portal=fs.readFileSync(path.join(root,'index.html'),'utf8');assert(portal.includes('aula-10-diagrama-de-classes/slides.html')&&portal.includes('aula-10-diagrama-de-classes/laboratorio.html'));
-console.log('PASS: 27 slides, 21 recortes canônicos, 18 passos, 4 missões; sem gabarito, solução evoluída ou dependência remota.');
+console.log('PASS: 31 slides, 21 recortes canônicos, 18 passos, 4 missões; sem gabarito, solução evoluída ou dependência remota.');
