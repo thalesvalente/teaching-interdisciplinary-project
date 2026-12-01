@@ -12,12 +12,22 @@
     catch{return S.fresh();}
   }
   let state=restore(),selected=null,pdfBusy=false,storageOK=true;
+  const guideStates=new Map();
   function save(){
     try{localStorage.setItem(S.KEY,JSON.stringify(S.persisted(state)));storageOK=true;}
     catch{storageOK=false;}
     $('storageStatus').textContent=storageOK?'O andamento é salvo somente neste navegador.':'Não foi possível salvar neste navegador. Gere o PDF antes de sair.';
   }
-  const scrollFocus=(node)=>{node.focus({preventScroll:true});node.scrollIntoView({block:'start',behavior:'instant'});};
+  const scrollFocus=(node)=>{if(!node)return;node.focus({preventScroll:true});node.scrollIntoView({block:'start',behavior:'instant'});};
+  function resumeActivity(){scrollFocus(current().phase==='study'?$('study'):$('question'));}
+  function openReference(){scrollFocus($('reference'));}
+  function openEvolution(){const panel=$('extension').querySelector('.extension-panel');if(panel){panel.open=true;scrollFocus(panel.querySelector('summary'));}}
+  $('beginActivity').addEventListener('click',resumeActivity);
+  $('quickActivity').addEventListener('click',resumeActivity);
+  $('backActivity').addEventListener('click',resumeActivity);
+  $('quickMissions').addEventListener('click',()=>scrollFocus($('missionNav')));
+  $('quickReference').addEventListener('click',openReference);
+  $('openReference').addEventListener('click',openReference);
   const note=(text,cls='muted')=>el('p',cls,text);
   const strong=(text)=>el('strong','',text);
   function highlight(text){
@@ -50,7 +60,21 @@
     for(const c of cs){const h=el('th',focus.includes(c)?'column-focus':'',c);h.scope='col';hr.append(h);}
     thead.append(hr);
     for(const r of t.rows){const row=el('tr');for(let i=0;i<cs.length;i++){const value=r[i]===null||r[i]===''?'—':String(r[i]??'—');row.append(el('td',focus.includes(cs[i])?'column-focus':'',value));}tbody.append(row);}
-    table.append(caption,thead,tbody);sc.append(table);box.append(title,sc);
+    table.append(caption,thead,tbody);sc.append(table);
+    box.append(title);
+    if(cs.length>2){
+      const cards=el('div','record-cards');cards.hidden=true;
+      t.rows.forEach((r,index)=>{
+        const item=el('div','record-card'),dl=el('dl');
+        item.append(strong('Registro '+(index+1)));
+        cs.forEach((c,i)=>{dl.append(el('dt',focus.includes(c)?'column-focus':'',c),el('dd','',r[i]===null||r[i]===''?'—':String(r[i]??'—')));});
+        item.append(dl);cards.append(item);
+      });
+      const toggle=button('Ler registros em cartões','small secondary',()=>{
+        const show=cards.hidden;cards.hidden=!show;sc.hidden=show;toggle.textContent=show?'Ver tabela':'Ler registros em cartões';toggle.setAttribute('aria-pressed',String(show));
+      });toggle.classList.add('record-toggle');toggle.setAttribute('aria-pressed','false');
+      box.append(toggle,sc,cards);
+    }else box.append(sc);
     if(opts.sim)box.append(note([t.note,'Simulação didática: não integra a base atual.'].filter(Boolean).join(' '),'table-note'));
     return box;
   }
@@ -90,11 +114,14 @@
     for(const r of view.relations){
       let text;
       if(r.kind==='generalization')text=r.b+' é uma especialização de '+r.a+'; o triângulo vazio aponta para '+r.a+'.';
-      else text=r.a+' ('+r.aMult+') '+(r.label||'—')+' '+r.b+' ('+r.bMult+')'+(r.kind==='composition'?' — composição, losango em '+r.a+'.':'.');
+      else {
+        const quantity=m=>({'1':'exatamente uma','0..1':'zero ou uma','0..*':'zero ou muitas','1..*':'uma ou muitas','0..4':'zero a quatro'}[m]||m);
+        text=r.a+' — '+(r.label||'associação')+' — '+r.b+'. Um objeto '+r.a+' liga-se a '+quantity(r.bMult)+' instâncias de '+r.b+' ('+r.bMult+'). Um objeto '+r.b+' liga-se a '+quantity(r.aMult)+' instâncias de '+r.a+' ('+r.aMult+').'+(r.kind==='composition'?' Composição: losango no todo '+r.a+'.':'');
+      }
       rel.append(el('li','',text));
     }
     if(!view.relations.length)rel.append(el('li','','O recorte mostra apenas esta classe.'));
-    content.append(details('Descrição textual das classes e relações',[l,rel]));
+    content.append(details('Ler classes e relações em palavras',[l,el('h4','','Leia a multiplicidade nos dois sentidos'),rel]));
     const pre=el('pre');pre.tabIndex=0;pre.append(el('code','',view.mermaid));
     content.append(details('Ver código Mermaid',[pre]));return content;
   }
@@ -105,7 +132,7 @@
     tools.append(button('Ampliar diagrama','secondary',()=>openViewer(view,focus)),button('Legenda','secondary',openLegend));top.append(tools);
     const viewport=el('div','diagram-viewport');viewport.tabIndex=0;viewport.setAttribute('role','region');viewport.setAttribute('aria-label',view.title+' — diagrama com rolagem');
     const svg=svgFor(view,focus);svg.style.width=Math.ceil(natural(view).w)+'px';viewport.append(svg);
-    fig.append(top,viewport,el('figcaption','fig-note',view.note+' Use Ampliar diagrama para explorar todas as classes.'));
+    fig.append(top,viewport,el('figcaption','fig-note',view.note+' No celular, toque em Ampliar diagrama e depois em 100% · Ler para explorar em tamanho normal.'));
     fig.append(accessibleModel(view,trackKey));return fig;
   }
   let activeViewer=null,zoom=1,drag=null;
@@ -213,13 +240,14 @@
   function renderStudy(){
     const t=current(),m=t.mission,s=track().study[m],host=$('studyBody');host.replaceChildren();
     const h=el('div','study-head');h.append(el('p','eyebrow','MISSÃO '+(m+1)+' · '+D.missions[m].time),el('h2','',s.title),note('Objetivo: '+D.missions[m].goal,'objective'),teaching('p','intro',s.intro));host.append(h);
+    const roadmap=el('div','study-roadmap');roadmap.append(note('1. Leia os conceitos · 2. Observe o modelo · 3. Explore os passos · 4. Responda às questões','tiny'),button('Ir ao exemplo guiado ↓','small secondary',()=>scrollFocus($('guidedExample'))));host.append(roadmap);
     host.append(el('h3','subheading','O que você precisa compreender'));
     const grid=el('div','concepts');
     for(const concept of s.concepts){const c=el('article','concept');c.append(el('h4','',concept.title),teaching('p','',concept.text));grid.append(c);}host.append(grid);
     if(m===3){const box=el('div','case');box.append(el('h3','','Novo requisito · hipótese'),teaching('p','',track().scenario),note('A proposta não deve modificar a base fictícia existente. O prompt da IA está na seção Evolução do modelo.','tiny'));host.append(box);}
     host.append(el('h3','subheading','Leia o modelo'),diagram(s.view,{focus:s.focus}),note('Foco de leitura: '+s.focusReason,'focus-note'));
     if(s.extra){const ex=el('section','hypothesis');ex.append(el('h3','',s.extra.title),teaching('p','',s.extra.text),diagram(s.extra.view));host.append(ex);}
-    const guided=el('section','guided');guided.append(el('h3','',s.example),note('Percorra os passos na ordem e compare com o diagrama.','muted'));
+    const guided=el('section','guided');guided.id='guidedExample';guided.tabIndex=-1;guided.append(el('h3','',s.example),note('Percorra os passos na ordem e compare com o diagrama.','muted'));
     const count=t.studied[m];
     for(let i=0;i<s.steps.length;i++){if(i>=count)break;const step=s.steps[i],card=el('div','guide-step');const hh=el('h4','',step.title);hh.tabIndex=-1;hh.id='step-title-'+i;card.append(hh,teaching('p','',step.text));renderData(card,step,true);guided.append(card);}
     if(count<s.steps.length){const actions=el('div','actions'),b=button(count===0?'Ver primeiro passo →':'Ver próximo passo →','secondary',()=>{t.studied[m]++;save();renderAll();const step=$('step-title-'+(t.studied[m]-1));if(step)scrollFocus(step);},'stepButton');actions.append(b,note(count+' de '+s.steps.length+' passos explorados','tiny'));guided.append(actions);}
@@ -229,7 +257,7 @@
     host.append(guided);
     const actions=el('div','study-actions');actions.append(note(count===s.steps.length?'Você já pode responder as quatro questões. Use o material de consulta e tente novamente até entender.':'Explore todos os passos para liberar as questões da missão.','muted'));
     const start=button('Começar as quatro questões →','primary',()=>phase('quiz'),'startQuestions');start.disabled=count!==s.steps.length;actions.append(start);
-    if(m===3){const link=el('a','jump',' Consultar prompt da IA ↓');link.href='#extension';actions.append(document.createTextNode(' '),link);}
+    if(m===3){const link=el('a','jump',' Consultar prompt da IA ↓');link.href='#extension';link.addEventListener('click',()=>{const panel=$('extension').querySelector('details');if(panel)panel.open=true;});actions.append(document.createTextNode(' '),link);}
     host.append(actions);
   }
   function goQuestion(index){
@@ -251,15 +279,21 @@
     for(let a=0;a<4;a++){const solved=S.resolved(state.track,t,m*4+a),b=button(String(a+1)+(solved?' ✓':''),solved?'done':'',()=>goQuestion(a));b.setAttribute('aria-label','Questão '+(a+1)+(solved?', concluída':', pendente'));if(a===k)b.setAttribute('aria-current','step');qnav.append(b);}
     const host=$('questionBody'),form=el('form'),fieldset=el('fieldset'),legend=teaching('legend','question-text',q.q);legend.id='questionText';
     fieldset.append(legend);
-    const guide=el('section','question-guide');guide.setAttribute('aria-label','Material visual para resolver a questão');
-    guide.append(el('h3','','Investigue o modelo'),teaching('p','',q.guide.instruction),diagram(q.guide.view,{focus:r.hints||done?q.guide.focus:[]}));
+    const guidance=el('div','question-guide');
+    guidance.append(el('h3','','Investigue antes de responder'),teaching('p','',q.guide.instruction));
+    const guide=el('details','question-evidence'),guideKey=state.track+'/'+i;
+    guide.id='questionEvidence';guide.open=guideStates.has(guideKey)?guideStates.get(guideKey):!matchMedia('(max-width: 730px)').matches;
+    const summary=el('summary','',guide.open?'Recolher modelo e dados de apoio':'Abrir modelo e dados de apoio');
+    guide.append(summary,diagram(q.guide.view,{focus:r.hints||done?q.guide.focus:[]}));
+    guide.addEventListener('toggle',()=>{guideStates.set(guideKey,guide.open);summary.textContent=guide.open?'Recolher modelo e dados de apoio':'Abrir modelo e dados de apoio';});
     if(r.hints)guide.append(note('Foco de leitura destacado no diagrama. Compare os membros e as relações.','focus-note'));
-    renderData(guide,q.guide,!!(r.hints||done));fieldset.append(guide);
+    renderData(guide,q.guide,!!(r.hints||done));guide.append(button('Ir às alternativas ↓','small secondary',()=>scrollFocus($('optionHeading'))));
+    guidance.append(guide);if(m===3)guidance.append(button('Rever requisito do desafio ↑','small secondary',openEvolution));fieldset.append(guidance);
     const hint=el('section','hint-box');hint.setAttribute('aria-label','Pistas para esta questão');hint.append(el('h3','','Precisa de uma pista?'));
     if(r.hints){const ol=el('ol','hint-list');for(let a=0;a<r.hints;a++)ol.append(teaching('li','',q.guide.hints[a]));hint.append(ol);}
-    if(!done&&r.hints<2){hint.append(button(r.hints?'Mostrar segunda pista':'Mostrar primeira pista','secondary',()=>{r.hints++;save();renderAll();const target=$('hintButton')||$('hintFocus');if(target)target.focus({preventScroll:true});},'hintButton'));}
+    if(!done&&r.hints<2){hint.append(button(r.hints?'Mostrar segunda pista':'Mostrar primeira pista','secondary',()=>{r.hints++;save();renderAll();const target=$('hintButton')||$('hintFocus');if(target)scrollFocus(target);},'hintButton'));}
     else{const text=note(r.hints===2?'As duas pistas foram reveladas.':'Questão concluída.','tiny');text.id='hintFocus';text.tabIndex=-1;hint.append(text);}
-    fieldset.append(hint,el('h3','subheading','Escolha uma alternativa'));
+    const optionHeading=el('h3','subheading','Escolha uma alternativa');optionHeading.id='optionHeading';optionHeading.tabIndex=-1;fieldset.append(hint,optionHeading);
     const options=el('div','options');
     for(const [position,choice] of r.order.entries()){
       const isWrong=r.history.includes(choice)&&choice!==q.correct,isCorrect=done&&choice===q.correct;
@@ -272,14 +306,14 @@
     }
     fieldset.append(options);form.append(fieldset);
     if(r.history.length){
-      const feedback=el('div','feedback '+(done?'good':'retry'));feedback.id='feedback';feedback.tabIndex=-1;feedback.setAttribute('role','status');feedback.append(strong(done?'✓ Questão concluída! +0,625 ponto · +6,25 XP':'Ainda não. Você pode tentar novamente.'),teaching('p','',done?q.why:'A alternativa precisa ser revista. Consulte as pistas, compare com o diagrama e escolha outra resposta.'));form.append(feedback);
+      const feedback=el('div','feedback '+(done?'good':'retry'));feedback.id='feedback';feedback.tabIndex=-1;feedback.setAttribute('role','status');feedback.append(strong(done?'✓ Questão concluída! +0,625 ponto · +6,25 XP':'Ainda não. Você pode tentar novamente.'),teaching('p','',done?q.why:'A alternativa precisa ser revista. Consulte as pistas, compare com o diagrama e escolha outra resposta.'));if(!done)feedback.append(button('Rever pistas e alternativas ↑','small secondary',()=>scrollFocus($('hintButton')||$('hintFocus'))));form.append(feedback);
     }
     const actions=el('div','q-actions'),prev=button('← Anterior','secondary',()=>{
       if(k>0)goQuestion(k-1);else phase('study');
     },'previousQuestion'),right=el('div','right');
     actions.append(prev,right);
     if(!done){const confirm=el('button','primary','Confirmar resposta');confirm.id='confirmAnswer';confirm.type='submit';confirm.disabled=selected===null;right.append(confirm);}
-    const next=button(k<3?'Próxima →':m<3?'Próxima missão →':S.stats(state.track,t).done===16?'Ver resultado ↓':'Revisar pendências →','secondary',nextQuestion,'nextQuestion');
+    const next=button(!done?'Pular por enquanto':k<3?'Próxima questão →':m<3?'Próxima missão →':S.stats(state.track,t).done===16?'Ver resultado ↓':'Revisar pendências →',done?'primary':'secondary',nextQuestion,'nextQuestion');
     right.append(next);form.append(actions);
     form.addEventListener('submit',e=>{
       e.preventDefault();const response=S.submit(state.track,t,i,selected);
@@ -307,15 +341,18 @@
   function renderExtension(v){
     const host=$('extension'),t=track(),m=current().mission;
     host.hidden=m!==3;host.replaceChildren();if(m!==3)return;
-    host.append(el('p','eyebrow','MISSÃO 4 · DESAFIO DE EVOLUÇÃO'),el('h2','','Proponha uma evolução com IA'));
-    host.append(teaching('p','',t.scenario),note('Se a equipe tiver acesso a um assistente de IA, copie o prompt abaixo. Se não tiver, analise o requisito diretamente. O uso de IA é opcional. Revise as classes, as relações e os testes; nunca cole dados pessoais.','muted'));
+    const panel=el('details','extension-panel'),summary=el('summary','','Desafio de evolução · prompt opcional'+(v.perMission[3]===4?' e modelo de referência':''));panel.append(summary);
+    host.append(panel);
+    const body=el('div','extension-content');panel.append(body);
+    body.append(el('h2','','Proponha uma evolução com IA'),button('← Voltar à atividade','small secondary',resumeActivity));
+    body.append(teaching('p','',t.scenario),note('Se a equipe tiver acesso a um assistente de IA, copie o prompt abaixo. Se não tiver, analise o requisito diretamente. O uso de IA é opcional. Revise as classes, as relações e os testes; nunca cole dados pessoais.','muted'));
     const text=promptFor(t),source=el('textarea');source.value=text;source.readOnly=true;source.rows=10;source.setAttribute('aria-label','Prompt de IA com o modelo fictício');source.style.margin='8px 0';
-    const sourceDetails=details('Ver o texto do prompt',[source]);const status=el('p','status');status.setAttribute('role','status');host.append(button('Copiar prompt da IA','secondary',()=>copy(text,status,source),'copyPrompt'),status,sourceDetails);
+    const sourceDetails=details('Ver o texto do prompt',[source]);const status=el('p','status');status.setAttribute('role','status');body.append(button('Copiar prompt da IA','secondary',()=>copy(text,status,source),'copyPrompt'),status,sourceDetails);
     if(v.perMission[3]===4){
-      host.append(el('h3','subheading','Modelo de referência · após a revisão das quatro questões'),teaching('p','',t.solution.description),diagram('evolution'));
-      host.append(tableBlock({title:'Casos de teste da evolução',columns:['Caso','Resultado esperado'],rows:t.solution.tests},{sim:true}));
-      const actions=el('div','actions');actions.append(button('Baixar modelo evoluído (.md)','primary',()=>download('# PPI I — Aula 10 · '+t.title+'\n\n'+t.scenario+'\n\n'+t.solution.description+'\n\n```mermaid\n'+t.views.evolution.mermaid+'```\n\n## Testes\n\n'+t.solution.tests.map(([c,r])=>'- '+c+': '+r).join('\n')+'\n','aula10-'+state.track+'-modelo-evoluido.md')));host.append(actions);
-    }else host.append(note('O diagrama evoluído e os casos de teste aparecem após as quatro questões desta missão.','tiny'));
+      body.append(el('h3','subheading','Modelo de referência · após a revisão das quatro questões'),teaching('p','',t.solution.description),diagram('evolution'));
+      body.append(tableBlock({title:'Casos de teste da evolução',columns:['Caso','Resultado esperado'],rows:t.solution.tests},{sim:true}));
+      const actions=el('div','actions');actions.append(button('Baixar modelo evoluído (.md)','primary',()=>download('# PPI I — Aula 10 · '+t.title+'\n\n'+t.scenario+'\n\n'+t.solution.description+'\n\n```mermaid\n'+t.views.evolution.mermaid+'```\n\n## Testes\n\n'+t.solution.tests.map(([c,r])=>'- '+c+': '+r).join('\n')+'\n','aula10-'+state.track+'-modelo-evoluido.md')));body.append(actions);
+    }else body.append(note('O diagrama evoluído e os casos de teste aparecem após as quatro questões desta missão.','tiny'));
   }
   function renderCompletion(v){
     const host=$('complete');host.hidden=v.done!==16;host.replaceChildren();host.tabIndex=-1;
@@ -323,7 +360,7 @@
     const card=el('div','completion-card');card.append(el('p','eyebrow','PERCURSO FINALIZADO'),el('h2','','Parabéns, equipe!'),note('As quatro missões foram concluídas. Você pode revisar o modelo sempre que precisar.',''));
     const total=el('div','completion-score');total.append(strong(S.grade(v.grade)+' / 10'),el('span','','100 XP'));card.append(total);
     const grid=el('div','summary-grid');D.missions.forEach((m,i)=>{const it=el('div','summary-item');it.append(strong(m.short),el('span','',S.grade(v.perMission[i]*S.POINTS)+' de 2,50'));grid.append(it);});
-    card.append(grid,note('Acertos de primeira: '+v.firstTry+'/16 · revisões: '+v.revisions+' · pistas: '+v.hints+'.','muted'),note('Valide as matrículas e baixe o comprovante. A nota não é lançada automaticamente no SUAP.',''),button('Baixar comprovante em PDF','primary',exportPDF,'completePDF'));host.append(card);
+    card.append(grid,note('Acertos de primeira: '+v.firstTry+'/16 · revisões: '+v.revisions+' · pistas: '+v.hints+'.','muted'),note('Síntese para o dossiê de modelagem: expliquem qual relação foi escolhida no modelo evoluído e qual regra de negócio deve ser preservada. Comparem a proposta com a referência da missão 4.',''),button('Comparar modelo evoluído','secondary',()=>{if(current().mission!==3)goMission(3);openEvolution();}),note('Valide as matrículas e baixe o comprovante. A nota não é lançada automaticamente no SUAP.',''),button('Baixar comprovante em PDF','primary',exportPDF,'completePDF'));host.append(card);
   }
   function renderReference(){
     const host=$('referenceBody'),t=current(),d=track();host.replaceChildren();$('refTrack').textContent=d.title;
@@ -384,6 +421,7 @@
   $('printBtn').addEventListener('click',exportPDF);
   $('newTeam').addEventListener('click',()=>{
     if(!window.confirm('Iniciar um novo grupo nesta trilha? As respostas e identificações da trilha atual serão apagadas. Gere o PDF antes, se precisar. A outra trilha será preservada.'))return;
+    for(const key of guideStates.keys())if(key.startsWith(state.track+'/'))guideStates.delete(key);
     state.tracks[state.track]=S.freshTrack(state.track);selected=null;$('pdfStatus').textContent='';$('pdfStatus').classList.remove('error');$('identityDetails').open=false;renderIdentity();renderAll(true);save();$('team').focus();
   });
   renderIdentity();renderAll(true);save();

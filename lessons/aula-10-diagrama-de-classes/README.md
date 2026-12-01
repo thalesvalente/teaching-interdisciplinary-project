@@ -23,3 +23,7 @@ O prompt da missão 4 contém somente os modelos didáticos e o novo requisito. 
 ## Manutenção
 
 O roteiro, os modelos, a base de origem e o gabarito ficam em [docs/aula10](../../docs/aula10/). Para regenerar os dados e SVGs, execute da raiz: `python docs/aula10/gerar-conteudo.py` com Python 3 e Graphviz. Confira as diferenças nos artefatos gerados; alterações nas respostas ou critérios devem receber nova versão. Testes e instruções em [QA.md](../../docs/aula10/QA.md).
+
+### Revisão 1.1 — 01/12/2026
+
+Aprimoramentos no percurso e na consulta móvel: seleção da trilha antes do início, barra compacta de navegação e nota, apoio recolhível nas questões, leitura de registros em cartões, descrição das relações nos dois sentidos, retorno rápido à atividade e evolução. O contrato de avaliação continua v1.0, com progressos, questões, alternativas, gabarito, modelos e PDFs preservados. Consulte [a revisão pedagógica e de usabilidade](../../docs/aula10/REVISAO-PEDAGOGICA-USABILIDADE-v1.1.md).

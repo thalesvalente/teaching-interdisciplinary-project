@@ -115,12 +115,12 @@ eda_rules=[
 ]
 eda_study=[
     lesson("Da entidade Curso à classe Curso",
-           "Na aula anterior, o DER mostrou o que será guardado. O diagrama de classes UML também mostra a estrutura dos objetos e as operações que eles oferecem. Vamos começar pelos cursos do campus fictício.",
+           "Na Aula 09, o DER (Diagrama de Entidade-Relacionamento) mostrou os dados e seus vínculos. Agora vamos descrever os objetos e o que eles podem fazer em um diagrama de classes UML (Linguagem de Modelagem Unificada). Começaremos pelos cursos do campus fictício.",
            [
                con("Classe e objeto","Uma classe descreve um tipo de objeto. Curso é a classe; cursoCU01 e cursoCU02 são dois objetos de Curso, cada qual com seu identificador e nome."),
-               con("Atributos e tipos","Um atributo descreve o estado do objeto. Em UML, -nome: String significa um atributo privado nome, de tipo textual. Integer representa inteiros, Real representa números reais e Boolean representa verdadeiro/falso."),
-               con("Operações e visibilidade","A operação é a assinatura de um comportamento: +listarCursos(): List<Curso> recebe zero argumentos e retorna uma lista de objetos Curso. O método é a implementação desse comportamento. + indica público; - indica privado."),
-               con("DER e UML","CURSO.campus_id referencia CAMPUS na persistência. No modelo de domínio o traço entre Campus e Curso representa essa ligação entre objetos. O DER e o UML se complementam; não são conversões automáticas.")
+               con("Atributos e tipos","Um atributo descreve o estado do objeto. Em UML, -nome: String significa um atributo privado nome, de tipo textual. String = texto; Integer = inteiro; Real = número que pode ter parte decimal; Boolean = verdadeiro ou falso (true/false)."),
+               con("Operações e visibilidade","Leia +listarCursos(): List<Curso> em partes: + indica acesso público; listarCursos é o nome; () significa sem parâmetros; List<Curso> é o retorno (lista de objetos Curso). O método é o código que implementa essa operação. O sinal - significa privado."),
+               con("DER e UML","No DER, CURSO.campus_id é uma FK (chave estrangeira): guarda o identificador do campus. No UML, a associação entre Campus e Curso representa o vínculo entre os objetos. São duas visões complementares; não basta converter tabelas automaticamente em classes.")
            ],"campusCurso",["Campus.listarCursos","Curso.nome","Curso.id"],"Curso descreve os atributos; Campus oferece uma operação para consultar os cursos associados.",
            "Exemplo guiado · uma classe, dois objetos",
            [
@@ -151,7 +151,7 @@ eda_study=[
            [
                con("Responsabilidade","Matricula conhece sua turma. A classe dispõe de aceita(d: Disciplina) para verificar se a disciplina pertence à etapa curricular dessa turma. AnoCurricular pode responder contempla(d)."),
                con("Encapsulamento","No modelo proposto, os atributos de Desempenho são privados. A mudança passa pela operação pública atualizar(nota, freq), que pode validar os limites. Visibilidade ajuda a controlar mudanças, mas a regra precisa ser implementada."),
-               con("Invariantes","Uma invariante é uma condição que deve ser preservada. Desempenho é único por matrícula e disciplina; a disciplina deve ser da etapa correta; nota e frequência precisam respeitar seus domínios."),
+               con("Invariantes","Uma invariante é uma regra que deve continuar verdadeira. Existe apenas um Desempenho por matrícula e disciplina; a disciplina deve ser da etapa da turma. Nota: de 0 a 10. Frequência: de 0 a 100%. Se uma regra falhar, a operação recusa a mudança e mantém os valores anteriores."),
            ],"regra",["Matricula.aceita","AnoCurricular.contempla","Desempenho.atualizar"],"A classe Matricula verifica a compatibilidade curricular; Desempenho protege os valores do resultado.",
            "Exemplo guiado · uma disciplina incompatível",
            [
@@ -295,12 +295,12 @@ mem_rules=[
 ]
 mem_study=[
     lesson("Da entidade Ponto de memória à classe PontoMemoria",
-           "O DER da Aula 09 registrava dados de lugares e histórias. No modelo de domínio, podemos também indicar ações e responsabilidades. Observe o ponto Casa de farinha e seus relatos fictícios.",
+           "Na Aula 09, o DER (Diagrama de Entidade-Relacionamento) registrava lugares e histórias. Agora o diagrama de classes UML (Linguagem de Modelagem Unificada) também descreve o que os objetos podem fazer. Observe a Casa de farinha e seus relatos fictícios.",
            [
                con("Classe e objeto","PontoMemoria é uma classe. p01: PontoMemoria e p02: PontoMemoria são objetos com diferentes localizações. A classe descreve quais atributos e operações todos esses objetos têm."),
-               con("Atributos","-latitude: Real e -longitude: Real são atributos privados numéricos. O período histórico está no Relato, pois histórias do mesmo lugar podem tratar de épocas diferentes."),
-               con("Operações e visibilidade","A assinatura +coordenadasValidas(): Boolean declara uma operação que retorna verdadeiro ou falso. O método implementa essa operação. + indica público, - indica privado."),
-               con("DER e UML","RELATO.ponto_memoria_id guarda a referência ao local na base relacional. No modelo de domínio, Relato está associado a PontoMemoria por um traço. A classe pode consultar o objeto ligado sem repetir a FK como atributo.")
+               con("Atributos","Leia -latitude: Real: - significa privado, latitude é o nome e Real é um número que pode ter parte decimal. String = texto; Integer = inteiro; Boolean = verdadeiro/falso (true/false). O período histórico pertence a Relato, não ao lugar."),
+               con("Operações e visibilidade","Leia +coordenadasValidas(): Boolean: + significa público; coordenadasValidas é o nome; () significa sem parâmetros; Boolean indica que retorna verdadeiro ou falso. O método é o código que implementa a operação."),
+               con("DER e UML","No DER, RELATO.ponto_memoria_id é uma FK (chave estrangeira): guarda o identificador do lugar. No UML, a associação entre Relato e PontoMemoria expressa o vínculo entre objetos. O DER e o UML são complementares; não se trata de conversão automática.")
            ],"pontoRelato",["PontoMemoria.latitude","PontoMemoria.longitude","Relato.periodoHistorico","PontoMemoria.coordenadasValidas"],
            "A localização é responsabilidade do ponto; a história e o período pertencem ao relato.",
            "Exemplo guiado · objetos e localização",
@@ -315,7 +315,7 @@ mem_study=[
            [
                con("Multiplicidade","1 = exatamente um; 0..1 = zero ou um; 0..* = zero ou muitos; 1..* = um ou mais. Cada Relato deve ter pelo menos um vínculo de tema. Um Tema pode participar de vários vínculos."),
                con("Classes de vínculo","RelatoTema e RelatoFonte representam cada par associado. Elas não precisam ter atributos de chave estrangeira duplicados no diagrama conceitual: suas associações expressam os pares. São classes comuns de vínculo neste modelo."),
-               con("Outros tipos de relação","Associação é um traço contínuo. Agregação (losango vazio) indica todo–parte sem propriedade exclusiva estabelecida. Composição (losango preenchido) expressa propriedade do todo e ciclo de vida das partes nele contidas. Generalização (triângulo vazio) aponta para o tipo mais geral.")
+               con("Outros tipos de relação","Associação é um traço contínuo. Agregação (losango vazio) indica todo–parte sem propriedade exclusiva estabelecida. Composição (losango preenchido) indica que uma parte pertence a no máximo um todo composto; excluir o todo elimina as partes ainda contidas. Generalização (triângulo vazio) aponta para o tipo mais geral.")
            ],"temas",["RelatoTema"],"O vínculo permite representar vários temas de um relato e reutilizar o mesmo tema.",
            "Exemplo guiado · tema Trabalho",
            [
@@ -330,7 +330,7 @@ mem_study=[
            [
                con("Responsabilidade","Relato.podePublicar() consulta se o relato foi revisado, autorizado e tem ao menos uma fonte. Relato.podeExibir(m) verifica também se a mídia está vinculada e autorizada."),
                con("Encapsulamento","A autorização é um atributo distinto em Relato e Midia. A operação pública estaAutorizada() permite consultar a autorização da mídia. A implementação é responsável por preservar a regra; visibilidade por si só não basta."),
-               con("Invariantes","Coordenadas devem respeitar seus intervalos. Se ambos os anos históricos são conhecidos, o inicial não pode ser maior que o final. Informação ausente não deve ser convertida em data inventada.")
+               con("Invariantes","Latitude: de -90° a 90°. Longitude: de -180° a 180°. Verifique os dois valores. Se os dois anos históricos forem conhecidos, o inicial deve ser menor ou igual ao final. Se um ano for desconhecido, deixe-o ausente: não invente datas.")
            ],"publicacao",["Relato.podePublicar","Relato.podeExibir","Midia.estaAutorizada"],"Relato reúne as condições de publicação e Midia conserva sua própria autorização.",
            "Exemplo guiado · um relato e duas mídias",
            [
@@ -343,7 +343,7 @@ mem_study=[
                     simulation=sim("Simulação de operação",["Chamada","Retorno esperado"],[["rel01.podeExibir(md01)","true"],["rel01.podeExibir(md02)","false"]]))
            ],"Se o relato for autorizado, sua mídia também está automaticamente autorizada?","Não. Publicar exige as condições do relato e, para cada mídia exibida, que esteja vinculada e autorizada."),
     lesson("Como representar o novo vínculo entre relato e mídia?",
-           "No modelo atual, cada mídia está ligada a um relato. Há um requisito novo: poder reutilizar a mesma fotografia, com uma legenda diferente em cada história. É preciso representar a informação relativa ao vínculo.",
+           "No modelo atual, cada mídia está ligada a exatamente um relato. O novo requisito é reutilizar a mesma fotografia em vários relatos, com uma legenda diferente em cada história. É preciso representar a informação relativa ao vínculo.",
            [
                con("Reutilização","Uma fotografia é um objeto Midia. Replicar seu cadastro apenas para mudar uma legenda pode gerar inconsistências de identificação e autorização."),
                con("Atributos da relação","Se o valor depende da combinação de dois objetos, pense em uma classe que represente o vínculo. Compare com RelatoTema, usado para reutilizar temas."),

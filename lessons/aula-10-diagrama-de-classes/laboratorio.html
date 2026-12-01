@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="description" content="Aula 10 da PPI I — estudo dirigido e laboratório interativo de diagramas de classes UML.">
 <title>PPI I · Aula 10 — Do DER ao diagrama de classes</title>
-<link rel="stylesheet" href="./estilo.css">
+<link rel="stylesheet" href="./estilo.css?rev=11">
 </head>
 <body id="inicio">
 <a class="skip" href="#learning">Ir para o estudo dirigido</a>
@@ -21,9 +21,9 @@
       <div>
         <p class="eyebrow"><span class="pill light">AULA 10</span> LABORATÓRIO VIVO · MODELAGEM UML</p>
         <h1>Do DER ao<br class="desktop-break"> diagrama de classes</h1>
-        <p class="lead">Transforme o modelo de dados da aula anterior em um modelo de objetos, atributos, operações e responsabilidades. Aprenda a interpretar relações e evolua o projeto com IA.</p>
+        <p class="lead">Continue o modelo de dados da Aula 09. Aprenda a ler classes, objetos, atributos, operações e relações; depois proponha uma evolução do projeto.</p>
         <div class="hero-meta"><span>50 minutos</span><span>4 missões</span><span>16 questões</span><span>100 XP</span></div>
-        <a class="button primary" href="#learning">Iniciar estudo dirigido <span aria-hidden="true">↓</span></a>
+        <a class="button secondary" href="#escolherProjeto">Escolher o projeto ↓</a>
       </div>
       <div class="bridge" aria-label="Da modelagem de dados ao modelo de domínio">
         <div class="bridge-top"><span>RETOMADA DA AULA 09</span><span class="pill">AULA 10</span></div>
@@ -35,10 +35,10 @@
         <p><strong>O que muda?</strong> A entidade descreve dados. A classe descreve objetos e pode oferecer operações.</p>
       </div>
     </div>
-    <div class="identity">
+    <div class="identity" id="escolherProjeto">
       <div class="field">
         <label for="track">Projeto da equipe</label>
-        <select id="track"><option value="eda">EDA — Evasão e Permanência Estudantil</option><option value="memorias">Mapa de Memórias Quilombolas</option></select>
+        <p class="muted tiny">Escolha a trilha antes de iniciar. Seu progresso é independente em cada projeto.</p><select id="track"><option value="eda">EDA — Evasão e Permanência Estudantil</option><option value="memorias">Mapa de Memórias Quilombolas</option></select>
       </div>
       <div class="field">
         <label for="team">Código da equipe <small>(opcional)</small></label>
@@ -55,19 +55,20 @@
           <div class="field"><label for="requirement">Requisito recuperado da Aula 09 <small>(opcional)</small></label><input id="requirement" maxlength="280" placeholder="Uma frase sobre o modelo de dados da equipe" autocomplete="off"></div>
         </div>
       </details>
+      <div class="identity-actions"><button id="beginActivity" class="primary" type="button">Iniciar / continuar atividade ↓</button><button type="button" id="newTeam" class="secondary">Novo grupo</button></div>
     </div>
     <p class="privacy">Dados e exemplos dos projetos são fictícios. Respostas e identificação ficam somente neste navegador, sem envio automático. Ao finalizar, baixe o comprovante e entregue conforme a orientação do professor.</p>
   </div>
 </header>
 <div class="scorebar">
   <div class="wrap score-inner">
-    <div class="metric"><span>Nota da atividade</span><strong id="grade">0,00 <small>/ 10</small></strong></div>
+    <div class="metric"><span>Nota</span><strong id="grade">0,00 <small>/ 10</small></strong></div>
     <div class="metric"><span>Pontuação</span><strong id="xp">0 <small>XP</small></strong></div>
     <div class="progressblock">
       <div class="progresstext"><span id="progresslabel">0 de 16 concluídas</span><span id="percent">0%</span></div>
       <progress id="progress" value="0" max="16" aria-label="Questões concluídas"></progress>
     </div>
-    <div class="score-actions"><button type="button" id="printBtn" class="primary">Gerar PDF</button><button type="button" id="newTeam" class="secondary">Novo grupo</button></div>
+    <div class="score-actions"><button type="button" class="mobile-quick secondary" id="quickMissions">Missões</button><button type="button" class="mobile-quick secondary" id="quickActivity">Atividade</button><button type="button" class="mobile-quick secondary" id="quickReference">Consulta</button><button type="button" id="printBtn" class="primary">Gerar PDF</button></div>
     <p id="pdfStatus" class="score-status" role="status"></p>
     <span id="scoreAnnouncement" class="sr-only" aria-live="polite"></span>
   </div>
@@ -75,7 +76,7 @@
 <noscript><div class="wrap banner">Ative o JavaScript para usar o laboratório interativo. Consulte os modelos e o roteiro em <a href="https://github.com/thalesvalente/teaching-interdisciplinary-project/blob/main/docs/aula10/MODELOS-DE-DOMINIO.md">Documentação da Aula 10</a>.</div></noscript>
 <main class="wrap main-wrap">
   <div class="section-head"><div><p class="eyebrow">SEU PERCURSO</p><h2>Uma missão de cada vez</h2></div><p class="subtle">Cada missão vale 2,50 pontos.<br>Não há desconto por pistas ou revisões.</p></div>
-  <nav id="missionNav" class="missions" aria-label="Missões da aula"></nav>
+  <nav id="missionNav" tabindex="-1" class="missions" aria-label="Missões da aula"></nav>
   <div class="layout">
     <section id="learning" class="card learning" aria-label="Estudo dirigido e avaliação">
       <div class="stage-top">
@@ -83,7 +84,7 @@
           <button id="studyTab" type="button" aria-pressed="true">1. Estudo guiado</button>
           <button id="quizTab" type="button" aria-pressed="false">2. Questões da missão</button>
         </div>
-        <a class="jump" href="#reference">Material de consulta ↓</a>
+        <button type="button" class="secondary small" id="openReference">Material de consulta ↓</button>
       </div>
       <section id="study" tabindex="-1">
         <div id="studyBody"></div>
@@ -96,9 +97,9 @@
       <section id="complete" aria-label="Atividade concluída" hidden></section>
       <div class="lesson-bottom"><p id="storageStatus" class="muted tiny" role="status">O andamento é salvo neste navegador.</p><a class="tiny" href="#inicio">Voltar à identificação ↑</a></div>
     </section>
-    <aside id="reference" class="card reference" aria-labelledby="refTitle">
+    <aside id="reference" tabindex="-1" class="card reference" aria-labelledby="refTitle">
       <div class="ref-head"><div><p class="eyebrow">FERRAMENTAS</p><h2 id="refTitle">Material de consulta</h2></div><button type="button" id="refLegend" class="small secondary">Legenda UML</button></div>
-      <p id="refTrack" class="ref-track"></p>
+      <button type="button" id="backActivity" class="secondary">← Voltar à atividade</button><p id="refTrack" class="ref-track"></p>
       <div class="ref-tabs" aria-label="Tipos de material">
         <button type="button" data-ref="uml" aria-pressed="true">Modelo UML</button>
         <button type="button" data-ref="objects" aria-pressed="false">Objetos</button>
@@ -118,17 +119,17 @@
     </ul>
   </section>
 </main>
-<footer><div class="wrap"><b>IFMA · PPI I</b><span>Laboratório Vivo · Aula 10 · versão 1.0</span><a href="../../">Portal da disciplina</a></div></footer>
+<footer><div class="wrap"><b>IFMA · PPI I</b><span>Laboratório Vivo · Aula 10 · revisão 1.1 (avaliação v1.0)</span><a href="../../">Portal da disciplina</a></div></footer>
 </div>
 
 <dialog id="diagramDialog" class="viewer" aria-labelledby="viewerTitle">
   <div class="dialog-head"><div><p class="eyebrow">VISUALIZADOR UML</p><h2 id="viewerTitle">Diagrama</h2></div><button type="button" id="closeViewer" class="secondary close" aria-label="Fechar visualizador">Fechar <span aria-hidden="true">×</span></button></div>
   <div class="viewer-bar" aria-label="Controles do diagrama">
     <div class="zoom-tools"><button type="button" id="zoomOut" aria-label="Diminuir zoom">−</button><output id="zoomValue" aria-live="polite">100%</output><button type="button" id="zoomIn" aria-label="Aumentar zoom">+</button></div>
-    <button type="button" id="fitViewer">Enquadrar</button><button type="button" id="fitWidth">Ajustar à largura</button><button type="button" id="resetViewer">100%</button><button type="button" id="viewerLegend">Legenda</button>
+    <button type="button" id="fitViewer">Enquadrar</button><button type="button" id="fitWidth">Ajustar à largura</button><button type="button" id="resetViewer" aria-label="Tamanho de leitura, 100 por cento">100% · Ler</button><button type="button" id="viewerLegend">Legenda</button>
   </div>
   <div class="viewer-viewport" id="viewerViewport" tabindex="0" aria-label="Diagrama ampliado. Use setas para rolar, ou arraste com o mouse."></div>
-  <p class="viewer-help">Arraste com o mouse ou deslize para explorar. Use os botões de zoom e as setas do teclado. Esc fecha a janela.</p>
+  <p class="viewer-help">Enquadrar mostra o conjunto. Toque em 100% para ler em tamanho normal e deslize para explorar. Use +/− para ampliar ou reduzir. As setas do teclado também funcionam; Esc fecha.</p>
 </dialog>
 
 <dialog id="legendDialog" class="legend-modal" aria-labelledby="legendTitle">
@@ -150,10 +151,10 @@
   </div>
 </dialog>
 <section id="report" aria-label="Comprovante de avaliação"></section>
-<script src="./conteudo.js"></script>
+<script src="./conteudo.js?rev=11"></script>
 <script src="./estado.js"></script>
 <script src="./pdf-lib.min.js"></script>
 <script src="./pdf-report.js"></script>
-<script src="./laboratorio.js"></script>
+<script src="./laboratorio.js?rev=11"></script>
 </body>
 </html>
