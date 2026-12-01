@@ -1,0 +1,831 @@
+{
+  "eda": {
+    "title": "EDA — Evasão e Permanência Estudantil",
+    "tables": {
+      "CAMPUS": {
+        "columns": [
+          "id",
+          "nome"
+        ],
+        "rows": [
+          [
+            "C01",
+            "Itapecuru-Mirim"
+          ]
+        ]
+      },
+      "CURSO": {
+        "columns": [
+          "id",
+          "campus_id",
+          "nome"
+        ],
+        "rows": [
+          [
+            "CU01",
+            "C01",
+            "Técnico em Informática"
+          ],
+          [
+            "CU02",
+            "C01",
+            "Técnico em Meio Ambiente"
+          ]
+        ]
+      },
+      "ANO_CURRICULAR": {
+        "columns": [
+          "id",
+          "curso_id",
+          "numero"
+        ],
+        "rows": [
+          [
+            "AC01",
+            "CU01",
+            "1"
+          ],
+          [
+            "AC02",
+            "CU01",
+            "2"
+          ],
+          [
+            "AC03",
+            "CU01",
+            "3"
+          ],
+          [
+            "AC04",
+            "CU02",
+            "1"
+          ],
+          [
+            "AC05",
+            "CU02",
+            "2"
+          ],
+          [
+            "AC06",
+            "CU02",
+            "3"
+          ]
+        ]
+      },
+      "DISCIPLINA": {
+        "columns": [
+          "id",
+          "ano_curricular_id",
+          "nome",
+          "carga_horaria"
+        ],
+        "rows": [
+          [
+            "D01",
+            "AC01",
+            "Matemática",
+            "80"
+          ],
+          [
+            "D02",
+            "AC02",
+            "Arte",
+            "40"
+          ],
+          [
+            "D03",
+            "AC02",
+            "Biologia",
+            "80"
+          ],
+          [
+            "D04",
+            "AC02",
+            "História",
+            "80"
+          ],
+          [
+            "D05",
+            "AC02",
+            "Banco de Dados",
+            "80"
+          ],
+          [
+            "D06",
+            "AC03",
+            "Redes de Computadores",
+            "80"
+          ],
+          [
+            "D07",
+            "AC04",
+            "Geografia",
+            "80"
+          ],
+          [
+            "D08",
+            "AC05",
+            "Biologia",
+            "80"
+          ],
+          [
+            "D09",
+            "AC05",
+            "Educação Ambiental",
+            "80"
+          ],
+          [
+            "D10",
+            "AC06",
+            "Gestão Ambiental",
+            "80"
+          ]
+        ]
+      },
+      "TURMA": {
+        "columns": [
+          "id",
+          "ano_curricular_id",
+          "codigo",
+          "ano_letivo"
+        ],
+        "rows": [
+          [
+            "TU01",
+            "AC01",
+            "INFO-1A",
+            "2025"
+          ],
+          [
+            "TU02",
+            "AC02",
+            "INFO-2A",
+            "2026"
+          ],
+          [
+            "TU03",
+            "AC05",
+            "MA-2A",
+            "2026"
+          ]
+        ]
+      },
+      "ESTUDANTE": {
+        "columns": [
+          "id"
+        ],
+        "rows": [
+          [
+            "EST001"
+          ],
+          [
+            "EST002"
+          ],
+          [
+            "EST003"
+          ],
+          [
+            "EST004"
+          ],
+          [
+            "EST005"
+          ]
+        ]
+      },
+      "MATRICULA": {
+        "columns": [
+          "id",
+          "estudante_id",
+          "turma_id",
+          "situacao"
+        ],
+        "rows": [
+          [
+            "M001",
+            "EST001",
+            "TU01",
+            "CONCLUIU_ANO"
+          ],
+          [
+            "M002",
+            "EST002",
+            "TU01",
+            "CONCLUIU_ANO"
+          ],
+          [
+            "M003",
+            "EST001",
+            "TU02",
+            "CURSANDO"
+          ],
+          [
+            "M004",
+            "EST002",
+            "TU02",
+            "EVASAO"
+          ],
+          [
+            "M005",
+            "EST003",
+            "TU02",
+            "CURSANDO"
+          ],
+          [
+            "M006",
+            "EST004",
+            "TU03",
+            "CURSANDO"
+          ],
+          [
+            "M007",
+            "EST005",
+            "TU03",
+            "CURSANDO"
+          ]
+        ]
+      },
+      "DESEMPENHO": {
+        "columns": [
+          "matricula_id",
+          "disciplina_id",
+          "nota",
+          "frequencia_pct",
+          "situacao_disciplina"
+        ],
+        "rows": [
+          [
+            "M001",
+            "D01",
+            "8.0",
+            "96",
+            "APROVADO"
+          ],
+          [
+            "M002",
+            "D01",
+            "7.0",
+            "92",
+            "APROVADO"
+          ],
+          [
+            "M003",
+            "D02",
+            "8.5",
+            "95",
+            "EM_ANDAMENTO"
+          ],
+          [
+            "M003",
+            "D03",
+            "7.0",
+            "85",
+            "EM_ANDAMENTO"
+          ],
+          [
+            "M003",
+            "D04",
+            "5.0",
+            "78",
+            "EM_ANDAMENTO"
+          ],
+          [
+            "M003",
+            "D05",
+            "9.0",
+            "98",
+            "EM_ANDAMENTO"
+          ],
+          [
+            "M004",
+            "D02",
+            "6.0",
+            "70",
+            "SEM_RESULTADO_FINAL"
+          ],
+          [
+            "M004",
+            "D03",
+            "4.0",
+            "60",
+            "SEM_RESULTADO_FINAL"
+          ],
+          [
+            "M004",
+            "D04",
+            "5.0",
+            "65",
+            "SEM_RESULTADO_FINAL"
+          ],
+          [
+            "M004",
+            "D05",
+            "3.0",
+            "55",
+            "SEM_RESULTADO_FINAL"
+          ],
+          [
+            "M005",
+            "D02",
+            "9.0",
+            "98",
+            "EM_ANDAMENTO"
+          ],
+          [
+            "M005",
+            "D03",
+            "8.0",
+            "94",
+            "EM_ANDAMENTO"
+          ],
+          [
+            "M005",
+            "D04",
+            "7.5",
+            "90",
+            "EM_ANDAMENTO"
+          ],
+          [
+            "M005",
+            "D05",
+            "8.5",
+            "96",
+            "EM_ANDAMENTO"
+          ],
+          [
+            "M006",
+            "D08",
+            "8.0",
+            "93",
+            "EM_ANDAMENTO"
+          ],
+          [
+            "M006",
+            "D09",
+            "9.0",
+            "97",
+            "EM_ANDAMENTO"
+          ],
+          [
+            "M007",
+            "D08",
+            "6.0",
+            "82",
+            "EM_ANDAMENTO"
+          ],
+          [
+            "M007",
+            "D09",
+            "7.0",
+            "87",
+            "EM_ANDAMENTO"
+          ]
+        ]
+      }
+    },
+    "mermaid": "erDiagram\n    CAMPUS ||..o{ CURSO : oferece\n    CURSO ||..|{ ANO_CURRICULAR : possui\n    ANO_CURRICULAR ||..|{ DISCIPLINA : contempla\n    ANO_CURRICULAR ||..o{ TURMA : referencia\n    TURMA ||..o{ MATRICULA : recebe\n    ESTUDANTE ||..o{ MATRICULA : possui\n    MATRICULA ||--o{ DESEMPENHO : registra\n    DISCIPLINA ||--o{ DESEMPENHO : recebe_resultados\n\n    CAMPUS {\n        string id PK\n        string nome\n    }\n    CURSO {\n        string id PK\n        string campus_id FK\n        string nome\n    }\n    ANO_CURRICULAR {\n        string id PK\n        string curso_id FK\n        int numero\n    }\n    DISCIPLINA {\n        string id PK\n        string ano_curricular_id FK\n        string nome\n        int carga_horaria\n    }\n    TURMA {\n        string id PK\n        string ano_curricular_id FK\n        string codigo\n        int ano_letivo\n    }\n    ESTUDANTE {\n        string id PK\n    }\n    MATRICULA {\n        string id PK\n        string estudante_id FK\n        string turma_id FK\n        string situacao\n    }\n    DESEMPENHO {\n        string matricula_id PK, FK\n        string disciplina_id PK, FK\n        float nota\n        float frequencia_pct\n        string situacao_disciplina\n    }",
+    "relations": [
+      [
+        "CAMPUS",
+        "CURSO",
+        "1",
+        "0 a muitos",
+        "oferece"
+      ],
+      [
+        "CURSO",
+        "ANO_CURRICULAR",
+        "1",
+        "1 a muitos",
+        "possui"
+      ],
+      [
+        "ANO_CURRICULAR",
+        "DISCIPLINA",
+        "1",
+        "1 a muitos",
+        "contempla"
+      ],
+      [
+        "ANO_CURRICULAR",
+        "TURMA",
+        "1",
+        "0 a muitos",
+        "referencia"
+      ],
+      [
+        "TURMA",
+        "MATRICULA",
+        "1",
+        "0 a muitos",
+        "recebe"
+      ],
+      [
+        "ESTUDANTE",
+        "MATRICULA",
+        "1",
+        "0 a muitos",
+        "possui"
+      ],
+      [
+        "MATRICULA",
+        "DESEMPENHO",
+        "1",
+        "0 a muitos",
+        "registra"
+      ],
+      [
+        "DISCIPLINA",
+        "DESEMPENHO",
+        "1",
+        "0 a muitos",
+        "recebe resultados"
+      ]
+    ],
+    "rules": [
+      "Cada matrícula indica uma turma e um estudante. Uma turma pertence a um ano curricular.",
+      "O ano curricular da disciplina precisa ser o mesmo da turma da matrícula.",
+      "O par matrícula + disciplina identifica um resultado consolidado.",
+      "Nota: 0 a 10. Frequência: 0 a 100%. Evasão consta na situação da matrícula."
+    ]
+  },
+  "memorias": {
+    "title": "Mapa de Memórias Quilombolas",
+    "tables": {
+      "COMUNIDADE": {
+        "columns": [
+          "id",
+          "nome",
+          "descricao"
+        ],
+        "rows": [
+          [
+            "CO01",
+            "Comunidade A",
+            "Comunidade fictícia do exercício."
+          ],
+          [
+            "CO02",
+            "Comunidade B",
+            "Comunidade fictícia do exercício."
+          ]
+        ]
+      },
+      "PONTO_MEMORIA": {
+        "columns": [
+          "id",
+          "comunidade_id",
+          "nome",
+          "descricao",
+          "latitude",
+          "longitude"
+        ],
+        "rows": [
+          [
+            "P01",
+            "CO01",
+            "Casa de farinha",
+            "Local de trabalho comunitário.",
+            "-3.390",
+            "-44.350"
+          ],
+          [
+            "P02",
+            "CO01",
+            "Praça comunitária",
+            "Ponto de encontro e festividades.",
+            "-3.392",
+            "-44.352"
+          ],
+          [
+            "P03",
+            "CO02",
+            "Caminho antigo",
+            "Lugar associado a memórias de circulação.",
+            "-3.410",
+            "-44.370"
+          ]
+        ]
+      },
+      "RELATO": {
+        "columns": [
+          "id",
+          "ponto_memoria_id",
+          "titulo",
+          "conteudo",
+          "periodo_historico",
+          "ano_inicial",
+          "ano_final",
+          "data_registro",
+          "situacao_revisao",
+          "publicacao_autorizada"
+        ],
+        "rows": [
+          [
+            "REL01",
+            "P01",
+            "Construção da casa de farinha",
+            "História fictícia da construção coletiva.",
+            "Década de 1970",
+            "1970",
+            "1979",
+            "2026-08-12",
+            "REVISADO",
+            "SIM"
+          ],
+          [
+            "REL02",
+            "P01",
+            "Tradição da produção de farinha",
+            "História fictícia do trabalho e dos saberes transmitidos.",
+            "Década de 1980",
+            "1980",
+            "1989",
+            "2026-08-19",
+            "REVISADO",
+            "SIM"
+          ],
+          [
+            "REL03",
+            "P01",
+            "Festa dos produtores de farinha",
+            "História fictícia de uma celebração.",
+            "2025",
+            "2025",
+            "2025",
+            "2026-08-26",
+            "EM_REVISAO",
+            "NAO"
+          ],
+          [
+            "REL04",
+            "P02",
+            "Festa tradicional na praça",
+            "História fictícia de uma festividade comunitária.",
+            "1995",
+            "1995",
+            "1995",
+            "2026-09-02",
+            "REVISADO",
+            "SIM"
+          ],
+          [
+            "REL05",
+            "P03",
+            "Histórias do caminho antigo",
+            "Narrativa fictícia sobre um trajeto de uso comunitário.",
+            "Antigamente, sem ano confirmado",
+            "—",
+            "—",
+            "2026-09-09",
+            "EM_REVISAO",
+            "NAO"
+          ]
+        ]
+      },
+      "TEMA": {
+        "columns": [
+          "id",
+          "nome",
+          "descricao"
+        ],
+        "rows": [
+          [
+            "T01",
+            "História",
+            "Acontecimentos e transformações do passado."
+          ],
+          [
+            "T02",
+            "Trabalho",
+            "Práticas de trabalho e produção."
+          ],
+          [
+            "T03",
+            "Tradição",
+            "Saberes e práticas transmitidos entre gerações."
+          ],
+          [
+            "T04",
+            "Festa",
+            "Celebrações e festividades."
+          ],
+          [
+            "T05",
+            "Paisagem",
+            "Lugares e caminhos associados à memória."
+          ]
+        ]
+      },
+      "RELATO_TEMA": {
+        "columns": [
+          "relato_id",
+          "tema_id"
+        ],
+        "rows": [
+          [
+            "REL01",
+            "T01"
+          ],
+          [
+            "REL01",
+            "T02"
+          ],
+          [
+            "REL02",
+            "T02"
+          ],
+          [
+            "REL02",
+            "T03"
+          ],
+          [
+            "REL03",
+            "T03"
+          ],
+          [
+            "REL03",
+            "T04"
+          ],
+          [
+            "REL04",
+            "T04"
+          ],
+          [
+            "REL04",
+            "T03"
+          ],
+          [
+            "REL05",
+            "T01"
+          ],
+          [
+            "REL05",
+            "T05"
+          ]
+        ]
+      },
+      "FONTE": {
+        "columns": [
+          "id",
+          "tipo",
+          "descricao"
+        ],
+        "rows": [
+          [
+            "F01",
+            "Entrevista",
+            "Entrevista fictícia A."
+          ],
+          [
+            "F02",
+            "Documento",
+            "Documento histórico fictício A."
+          ],
+          [
+            "F03",
+            "Entrevista",
+            "Entrevista fictícia B."
+          ]
+        ]
+      },
+      "RELATO_FONTE": {
+        "columns": [
+          "relato_id",
+          "fonte_id"
+        ],
+        "rows": [
+          [
+            "REL01",
+            "F01"
+          ],
+          [
+            "REL01",
+            "F02"
+          ],
+          [
+            "REL02",
+            "F01"
+          ],
+          [
+            "REL03",
+            "F03"
+          ],
+          [
+            "REL04",
+            "F03"
+          ]
+        ]
+      },
+      "MIDIA": {
+        "columns": [
+          "id",
+          "relato_id",
+          "tipo",
+          "endereco_arquivo",
+          "descricao",
+          "publicacao_autorizada"
+        ],
+        "rows": [
+          [
+            "MD01",
+            "REL01",
+            "Fotografia",
+            "arquivos/foto-a.jpg",
+            "Fotografia fictícia da casa de farinha.",
+            "SIM"
+          ],
+          [
+            "MD02",
+            "REL01",
+            "Áudio",
+            "arquivos/audio-a.mp3",
+            "Gravação fictícia sobre a construção.",
+            "NAO"
+          ],
+          [
+            "MD03",
+            "REL02",
+            "Fotografia",
+            "arquivos/foto-b.jpg",
+            "Fotografia fictícia sobre a produção.",
+            "SIM"
+          ],
+          [
+            "MD04",
+            "REL03",
+            "Vídeo",
+            "arquivos/video-a.mp4",
+            "Gravação fictícia da festa.",
+            "NAO"
+          ],
+          [
+            "MD05",
+            "REL04",
+            "Fotografia",
+            "arquivos/foto-c.jpg",
+            "Fotografia fictícia da praça.",
+            "SIM"
+          ]
+        ]
+      }
+    },
+    "mermaid": "erDiagram\n    COMUNIDADE ||..o{ PONTO_MEMORIA : possui\n    PONTO_MEMORIA ||..o{ RELATO : reune\n    RELATO ||--|{ RELATO_TEMA : possui\n    TEMA ||--o{ RELATO_TEMA : classifica\n    RELATO ||--o{ RELATO_FONTE : utiliza\n    FONTE ||--o{ RELATO_FONTE : fundamenta\n    RELATO ||..o{ MIDIA : contem\n\n    COMUNIDADE {\n        string id PK\n        string nome\n        string descricao\n    }\n    PONTO_MEMORIA {\n        string id PK\n        string comunidade_id FK\n        string nome\n        string descricao\n        float latitude\n        float longitude\n    }\n    RELATO {\n        string id PK\n        string ponto_memoria_id FK\n        string titulo\n        string conteudo\n        string periodo_historico\n        int ano_inicial\n        int ano_final\n        date data_registro\n        string situacao_revisao\n        boolean publicacao_autorizada\n    }\n    TEMA {\n        string id PK\n        string nome\n        string descricao\n    }\n    RELATO_TEMA {\n        string relato_id PK, FK\n        string tema_id PK, FK\n    }\n    FONTE {\n        string id PK\n        string tipo\n        string descricao\n    }\n    RELATO_FONTE {\n        string relato_id PK, FK\n        string fonte_id PK, FK\n    }\n    MIDIA {\n        string id PK\n        string relato_id FK\n        string tipo\n        string endereco_arquivo\n        string descricao\n        boolean publicacao_autorizada\n    }",
+    "relations": [
+      [
+        "COMUNIDADE",
+        "PONTO_MEMORIA",
+        "1",
+        "0 a muitos",
+        "possui"
+      ],
+      [
+        "PONTO_MEMORIA",
+        "RELATO",
+        "1",
+        "0 a muitos",
+        "reune"
+      ],
+      [
+        "RELATO",
+        "RELATO_TEMA",
+        "1",
+        "1 a muitos",
+        "possui"
+      ],
+      [
+        "TEMA",
+        "RELATO_TEMA",
+        "1",
+        "0 a muitos",
+        "classifica"
+      ],
+      [
+        "RELATO",
+        "RELATO_FONTE",
+        "1",
+        "0 a muitos",
+        "utiliza"
+      ],
+      [
+        "FONTE",
+        "RELATO_FONTE",
+        "1",
+        "0 a muitos",
+        "fundamenta"
+      ],
+      [
+        "RELATO",
+        "MIDIA",
+        "1",
+        "0 a muitos",
+        "contem"
+      ]
+    ],
+    "rules": [
+      "Cada ponto pertence a uma comunidade. Cada relato possui um ponto de referência.",
+      "Temas e fontes podem ser reutilizados por vários relatos. Cada par de associação é único.",
+      "Latitude: −90° a 90°. Longitude: −180° a 180°. Datas históricas podem ser aproximadas ou desconhecidas.",
+      "Publicação simulada: relato revisado, autorizado e com ao menos uma fonte. A mídia pública também exige autorização."
+    ]
+  }
+}

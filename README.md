@@ -16,8 +16,22 @@ Portal de materiais da disciplina no Campus Itapecuru-Mirim.
 | 06 | [Ética e Proteção de Dados](lessons/aula-06-etica-protecao-dados/) · [Ficha da equipe](lessons/aula-06-etica-protecao-dados/Ficha_Equipe_Aula_06_PPI.html) |
 | 07 | [Da pergunta à evidência](lessons/aula-07-da-pergunta-a-evidencia/) · [Ficha avaliativa da equipe](lessons/aula-07-da-pergunta-a-evidencia/ficha/) |
 | 08 | [Da evidência ao requisito](lessons/aula-08-da-evidencia-ao-requisito/) · [Catálogo de rascunho](lessons/aula-08-da-evidencia-ao-requisito/#s24) |
+| 09 | [Do requisito ao modelo de dados](lessons/aula-09-do-requisito-ao-modelo/laboratorio.html) · [Modelagens](docs/aula09/MODELAGENS-CONSOLIDADAS.md) |
+| 10 | [Do DER ao diagrama de classes](lessons/aula-10-diagrama-de-classes/laboratorio.html) · [Modelos UML e documentação](docs/aula10/MODELOS-DE-DOMINIO.md) |
 
 Os PDFs originais permanecem em `lessons/`. O portal organiza o acesso aos materiais e não altera prazos ou critérios de avaliação.
+
+## Aula 10 — Do DER ao diagrama de classes
+
+Laboratório Vivo de 50 minutos, em quatro missões: classes e objetos; relacionamentos; responsabilidades; evolução do modelo. As duas trilhas dão continuidade à base de dados fictícia da Aula 09. Diagramas UML com recortes, ampliação, legenda e fonte Mermaid; exemplos guiados, 16 questões por trilha, feedback imediato e duas pistas por questão. Cada questão resolvida vale 0,625 ponto, totalizando 10 pontos e 100 XP. As matrículas são verificadas localmente para o comprovante em PDF; a entrega não é automática. As trilhas têm progresso separado neste navegador.
+
+- [Laboratório](lessons/aula-10-diagrama-de-classes/laboratorio.html)
+- [Modelos de domínio e roteiro didático](docs/aula10/MODELOS-DE-DOMINIO.md)
+- [Guia técnico e funcionamento offline](lessons/aula-10-diagrama-de-classes/README.md)
+- [Verificação da entrega](docs/aula10/QA.md)
+- [Extrair notas dos PDFs](docs/aula10/extrair-notas-pdf.py) (com o gabarito da versão correspondente e `pypdf`)
+
+O laboratório é uma continuação didática da U4; não altera o plano de ensino ou notas oficiais registradas. Não exige login, CDN, API ou serviço de IA.
 
 ## Aula 08 — Da evidência ao requisito
 

@@ -1,0 +1,42 @@
+{
+  "versao": "PPI-A10-LAB-1.0",
+  "atividade": "PPI1-A10",
+  "chaves": {
+    "EDA": {
+      "A10-EDA-Q01": "O2",
+      "A10-EDA-Q02": "O3",
+      "A10-EDA-Q03": "O1",
+      "A10-EDA-Q04": "O4",
+      "A10-EDA-Q05": "O2",
+      "A10-EDA-Q06": "O4",
+      "A10-EDA-Q07": "O1",
+      "A10-EDA-Q08": "O3",
+      "A10-EDA-Q09": "O3",
+      "A10-EDA-Q10": "O1",
+      "A10-EDA-Q11": "O4",
+      "A10-EDA-Q12": "O2",
+      "A10-EDA-Q13": "O3",
+      "A10-EDA-Q14": "O1",
+      "A10-EDA-Q15": "O2",
+      "A10-EDA-Q16": "O4"
+    },
+    "MEMORIAS": {
+      "A10-MEM-Q01": "O4",
+      "A10-MEM-Q02": "O1",
+      "A10-MEM-Q03": "O3",
+      "A10-MEM-Q04": "O1",
+      "A10-MEM-Q05": "O4",
+      "A10-MEM-Q06": "O2",
+      "A10-MEM-Q07": "O3",
+      "A10-MEM-Q08": "O2",
+      "A10-MEM-Q09": "O3",
+      "A10-MEM-Q10": "O1",
+      "A10-MEM-Q11": "O4",
+      "A10-MEM-Q12": "O2",
+      "A10-MEM-Q13": "O1",
+      "A10-MEM-Q14": "O3",
+      "A10-MEM-Q15": "O4",
+      "A10-MEM-Q16": "O2"
+    }
+  }
+}
