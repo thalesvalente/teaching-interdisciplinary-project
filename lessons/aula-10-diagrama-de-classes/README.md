@@ -31,3 +31,7 @@ Aprimoramentos no percurso e na consulta móvel: seleção da trilha antes do in
 ### Revisão 1.1.1 — correção de cache
 
 A inicialização aceita o HTML v1.0 eventualmente retido no cache; o HTML novo usa um nome de arquivo JS versionado. Não houve mudança no estado ou contrato de avaliação. [Registro da correção](../../docs/aula10/CORRECAO-CACHE-v1.1.1.md).
+
+### Slides interativos — Aula 10
+
+[Abrir slides](slides.html). 27 telas com duas trilhas, exemplos guiados do laboratório, checagens formativas sem nota, diagramas ampliáveis e notas do professor (N). Use as setas, a lista de páginas e F para tela cheia. Em telas estreitas, modo de leitura vertical. O HTML é autônomo e a navegação dos slides não altera a atividade, o gabarito, o progresso ou o PDF. [Roteiro e verificação](../../docs/aula10/SLIDES-ROTEIRO-E-QA.md).
