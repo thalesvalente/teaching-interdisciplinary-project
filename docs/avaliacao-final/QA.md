@@ -15,3 +15,10 @@
 - Testes do backend em mock: tentativa coletiva 7,0 preserva nota prévia 8,5 do primeiro integrante e eleva a nota do segundo a 7,0; reenvio idempotente, composição alterada rejeitada, credenciais/duplicatas recusadas sem gravação; nova tentativa 9,5 atualiza as duas matrículas. O resultado coletivo não expõe notas individuais anteriores.
 - Extrator: três PDFs (um legado individual e dois de equipes), uma cópia duplicada, 3 matrículas e melhores notas 8,0, 7,0 e 7,0; zero pendências.
 - Não alteramos as abas da planilha. A versão do banco continua PPI-FINAL-1.0. Backend integrado v1.1 ainda não implantado; a publicação HTML funciona em modo local.
+
+## Revisão v1.2 — diagramas e comprovante
+
+- Todos os 24 itens das missões de modelagem (12 por trilha) têm modelo inicial, três propostas gráficas e comparação com o modelo de referência após a confirmação. O banco, gabarito, estados de tentativa e regras de pontuação foram preservados.
+- Teste de Chrome: cadastro sem nome recusado, três integrantes fictícios aceitos, 20 respostas EDA, comparação visual antes/depois da confirmação, nota 4,0 e download PDF efetivo. Trilhas testadas em 320 e 390 px; Memórias também em 740, 768 e 1280 px. Sem transbordamento horizontal nos estados de diagramas observados; ambas as trilhas completas com resultados corretos.
+- PDF único em A4, nomes e matrículas de todos os integrantes, nota e XP, missões, respostas, rodapé paginado. PDFs sintéticos com 3 e 30 membros (3 e 5 páginas) extraídos em 2 tentativas válidas, 33 matrículas, zero pendências. Campos estruturados PDF-2 preservados; extrator continua aceitando PDF-1.
+- Nomes declarados no navegador e PDF, não enviados ao Apps Script. Tentativas antigas não são descartadas e podem completar os nomes antes de emitir novo PDF. Apps Script permanece não implantado; não houve escrita de notas.

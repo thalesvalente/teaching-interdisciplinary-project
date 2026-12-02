@@ -30,3 +30,19 @@ enabled='false';assert.throws(()=>ctx.registrarFinal(mk(5,'eda',20)),/habilitado
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');const also=JSON.parse(html.match(/id="bank">([\s\S]*?)<\/script>/)[1]);assert.deepEqual(also,bank);
 assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'appscript/Index.html'),'utf8').match(/id="bank">([\s\S]*?)<\/script>/)[1]),bank);
 console.log('PASS: 40 questões, 5 missões/trilha, 0–10, maior nota intertrilha, repetição, idempotência, isolamento de matrículas, grupos, duplicatas, composição fixa, recusa de credencial e modo desabilitado, bancos idênticos.');
+const model=require(path.join(root,'model-diagrams.js'));
+let modelCount=0;
+for(const t of Object.values(bank.tracks))for(let i=0;i<20;i++){
+ const q=t.questions[i],neutral=model(q);
+ if(i<8){assert.equal(neutral,'');continue}
+ modelCount++;assert(neutral.includes('Modelo inicial a completar'));
+ const states=[neutral,...q.options.map(o=>model(q,o.id))];
+ assert.equal(new Set(states).size,4,q.id);
+ assert(states.every(h=>h.includes('md-node')&&!h.includes('undefined')),q.id);
+}
+assert.equal(modelCount,24);
+for(const name of ['index.html','appscript/Index.html']){
+ const h=fs.readFileSync(path.join(root,name),'utf8');
+ assert.equal((h.match(/id="pdf"/g)||[]).length,1);assert(!h.includes('id="print"'));assert(h.includes('id="questionModel"'));assert(h.includes('id="jumpModel"'));assert(h.includes('+modelComparison(q,choice)+'));
+}
+console.log('PASS: 24 diagramas candidatos, 4 estados por questão, comparação após resposta e um botão PDF em ambos os HTMLs.');

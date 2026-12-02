@@ -28,3 +28,66 @@
 .member-card input{background:white}
 @media(max-width:580px){.dialog-head,.dialog-body{padding:12px}.member-card .fields{grid-template-columns:1fr}.dialog-head h2{font-size:1.15rem}.dialog-head button{min-height:42px}.team-list{gap:5px}}
 @media print{#teamDialog,#groupSummary{display:none!important}}
+
+/* Modelos da questão: mesmo diagrama antes e depois, sem revelar o gabarito na seleção. */
+.model-panel{border:1px solid #96b4a1;background:#f5faf6;border-radius:12px;padding:15px;margin:18px 0}
+.model-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.model-panel-head h3{margin:0;font-size:1.15rem}
+.model-panel p.muted{margin:8px 0 0}
+.model-diagram{min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px;background:white;border:1px solid #b9d0bf;border-radius:8px;overflow:hidden}
+.md-row{display:grid;grid-template-columns:repeat(var(--model-cols),minmax(0,1fr));align-items:center;gap:0;min-width:0}
+.md-row[style*=":3"]{grid-template-columns:minmax(0,1.2fr) minmax(60px,.55fr) minmax(0,1.2fr)}
+.md-row[style*=":5"]{grid-template-columns:minmax(0,1fr) minmax(48px,.55fr) minmax(0,1.1fr) minmax(48px,.55fr) minmax(0,1fr)}
+.md-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;align-items:start;min-width:0}
+.md-node{background:#fff;border:1.5px solid #5c866a;border-radius:5px;min-width:0;overflow:hidden;color:#233b2c;box-shadow:0 1px 3px #18322214}
+.md-node .md-type{display:block;background:#dfeee3;color:#2c6942;letter-spacing:.035em;text-transform:uppercase;font-size:.64rem;text-align:center;font-weight:800;padding:4px 4px 0}
+.md-node .md-name{display:block;background:#dfeee3;border-bottom:1px solid #83a98c;font-size:.95rem;text-align:center;padding:6px 6px;overflow-wrap:anywhere}
+.md-fields,.md-ops{padding:5px 6px;font-size:.81rem;line-height:1.4;overflow-wrap:anywhere}
+.md-fields>div{padding:3px}
+.md-ops{border-top:1px solid #8fae9a;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.md-object .md-name{text-decoration:underline}
+.md-mark{background:#fff1c5;border-radius:3px;font-weight:750;color:#523b00}
+.md-node.selected-model{outline:2px solid #be8e27;outline-offset:1px}
+.md-unknown{border-style:dashed}
+.md-edge{display:flex;position:relative;flex-direction:column;align-items:stretch;justify-content:center;min-width:0;min-height:58px;gap:0;color:#27543a}
+.md-edge svg{width:100%;height:30px;display:block}
+.md-mults{display:flex;justify-content:space-between;gap:2px;font-size:.74rem;font-weight:800;padding:0 3px;white-space:nowrap}
+.md-linklabel{font-size:.69rem;text-align:center;line-height:1.2;font-weight:650;overflow-wrap:anywhere;padding:0 1px}
+.md-note{margin:0!important;font-size:.82rem;color:#3c624b}
+.model-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.compare-card{border:2px solid #a3c6ac;background:#f8fcf9;border-radius:10px;padding:10px;min-width:0}
+.compare-card.is-wrong{border-color:#dcaaa7;background:#fffafa}
+.compare-card h4{margin:0 0 8px;font-size:.92rem;color:#234f34}
+.compare-card.is-wrong h4{color:#942e29}
+.compare-card .model-diagram{padding:9px}
+.compare-card .md-row[style*=":5"]{grid-template-columns:1fr;justify-items:stretch;gap:0}
+.compare-card .md-row[style*=":5"] .md-edge{height:48px;min-height:48px;display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;gap:5px}
+.compare-card .md-row[style*=":5"] .md-edge svg{width:40px;height:29px;transform:rotate(90deg);grid-column:2}
+.compare-card .md-row[style*=":5"] .md-mults{grid-column:3;position:absolute;left:calc(50% + 26px);top:0;height:48px;display:flex;flex-direction:column;justify-content:space-between;padding:0}
+.compare-card .md-row[style*=":5"] .md-linklabel{position:absolute;right:calc(50% + 26px);width:40%;text-align:right}
+@media(max-width:800px){.model-compare{grid-template-columns:1fr}}
+@media(max-width:580px){
+ .model-panel{padding:10px}.model-diagram{padding:9px}
+ .md-row[style*=":3"],.md-row[style*=":5"]{grid-template-columns:1fr;justify-items:stretch}
+ .md-row .md-edge{height:48px;min-height:48px;display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;gap:5px}
+ .md-row .md-edge svg{width:40px;height:29px;transform:rotate(90deg);grid-column:2}
+ .md-row .md-mults{grid-column:3;position:absolute;left:calc(50% + 26px);top:0;height:48px;display:flex;flex-direction:column;justify-content:space-between;padding:0}
+ .md-row .md-linklabel{position:absolute;right:calc(50% + 26px);width:40%;text-align:right}
+ .md-grid{grid-template-columns:1fr}
+}
+.member-card .name-field{grid-column:1/-1}
+.team-person small{display:block;color:var(--muted);font-weight:500;overflow-wrap:anywhere}
+
+.model-compare.single{grid-template-columns:1fr}
+.model-jump{margin-top:.25rem;margin-bottom:.75rem;min-height:44px}.model-panel{scroll-margin-top:1rem}
+
+/* A linha toca os compartimentos; losango/triângulo mantém a orientação no celular. */
+.md-row[style*=":3"]{grid-template-columns:minmax(0,1fr) minmax(68px,96px) minmax(0,1fr)}
+.md-row[style*=":5"]{grid-template-columns:minmax(0,1fr) minmax(50px,76px) minmax(0,1.1fr) minmax(50px,76px) minmax(0,1fr)}
+.md-edge svg{height:36px}
+.md-mults{position:absolute;top:2px;left:0;right:0}
+.md-linklabel{position:absolute;top:calc(50% + 17px);width:100%}
+.compare-card .md-row[style*=":5"]{grid-template-columns:1fr}
+.compare-card .md-row[style*=":5"] .md-edge svg{width:48px;height:36px;justify-self:center}
+.compare-card .md-row[style*=":5"] .md-linklabel{top:auto}
+@media(max-width:580px){.md-row[style*=":3"],.md-row[style*=":5"]{grid-template-columns:1fr}.md-row .md-edge svg{width:48px;height:36px;justify-self:center}.md-row .md-edge .md-linklabel{top:auto}.model-jump{width:100%}}
