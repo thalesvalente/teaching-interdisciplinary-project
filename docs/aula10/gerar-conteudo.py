@@ -19,6 +19,38 @@ MISSIONS = [
     {"name":"Evoluir com IA","short":"Evoluir com IA","time":"13 min","goal":"Revisar o modelo diante de um requisito novo e verificá-lo."},
 ]
 
+# Material formativo comum aos slides, estudo da missão 2 e legenda UML.
+RELATIONSHIP_EXAMPLES = [
+    dict(kind="association", name="Associação simples", a="Professor", b="Disciplina",
+         aMult="0..*", bMult="0..*", verb="leciona", symbol="--",
+         summary="Há apenas um vínculo; não existe intenção todo–parte.",
+         caption="Um professor pode lecionar zero ou várias disciplinas; uma disciplina pode ter zero ou vários professores.",
+         whenTitle="Vínculo entre objetos",
+         when="Lecionar, consultar, orientar ou participar são vínculos, não propriedade.",
+         deletionTitle="Sem regra automática",
+         deletion="Excluir um professor não significa excluir a disciplina. A associação não define essa regra.",
+         compare="A relação não afirma que uma classe é parte da outra."),
+    dict(kind="aggregation", name="Agregação compartilhada", a="Playlist", b="Música",
+         aMult="0..*", bMult="0..*", verb="agrupa", symbol="o--",
+         summary="O todo agrupa partes; o losango vazio destaca essa intenção, sem impor propriedade exclusiva.",
+         caption="Uma playlist agrupa músicas do catálogo. A mesma música pode integrar outras playlists ou nenhuma.",
+         whenTitle="Agrupamento todo–parte",
+         when="Use o losango vazio se explicitar o agrupamento ajudar a entender o domínio. Se não, associação simples basta.",
+         deletionTitle="A música continua",
+         deletion="Neste exemplo, excluir a playlist não apaga a música do catálogo. A regra é do domínio, não do símbolo.",
+         compare="O losango vazio não exige exclusividade nem exclusão conjunta."),
+    dict(kind="composition", name="Composição", a="Pedido", b="ItemPedido",
+         aMult="1", bMult="0..*", verb="contém", symbol="*--",
+         summary="O todo tem propriedade exclusiva sobre as partes enquanto vinculadas e controla seu ciclo de vida.",
+         caption="Um pedido em rascunho pode estar vazio. Cada ItemPedido pertence a exatamente um Pedido.",
+         whenTitle="Propriedade exclusiva",
+         when="A mesma linha ItemPedido não pertence a dois pedidos ao mesmo tempo.",
+         deletionTitle="Excluem-se seus itens",
+         deletion="Excluir o pedido elimina as linhas ainda ligadas a ele. O Produto do catálogo continua existindo.",
+         compare="Cada parte tem no máximo um todo composto por vez; excluir o todo elimina as partes ainda ligadas.")
+]
+RELATIONSHIP_DECISION = "É apenas vínculo? Associação. É todo–parte sem propriedade exclusiva? Agregação é opcional. Propriedade exclusiva e exclusão das partes ainda ligadas? Composição."
+
 def atr(name, typ="String", column=None, optional=False):
     return dict(id=name, kind="attribute", name=name, type=typ, column=column or name,
                 visibility="-", optional=optional)
@@ -117,10 +149,10 @@ eda_study=[
     lesson("Da entidade Curso à classe Curso",
            "Na Aula 09, o DER (Diagrama de Entidade-Relacionamento) mostrou os dados e seus vínculos. Agora vamos descrever os objetos e o que eles podem fazer em um diagrama de classes UML (Linguagem de Modelagem Unificada). Começaremos pelos cursos do campus fictício.",
            [
-               con("Classe e objeto","Uma classe descreve um tipo de objeto. Curso é a classe; cursoCU01 e cursoCU02 são dois objetos de Curso, cada qual com seu identificador e nome."),
+               con("Classe e objeto","Uma classe descreve um tipo de objeto. Curso é a classe; cu01: Curso e cu02: Curso são dois objetos de Curso, cada qual com seu identificador e nome."),
                con("Atributos e tipos","Um atributo descreve o estado do objeto. Em UML, -nome: String significa um atributo privado nome, de tipo textual. String = texto; Integer = inteiro; Real = número que pode ter parte decimal; Boolean = verdadeiro ou falso (true/false)."),
-               con("Operações e visibilidade","Leia +listarCursos(): List<Curso> em partes: + indica acesso público; listarCursos é o nome; () significa sem parâmetros; List<Curso> é o retorno (lista de objetos Curso). O método é o código que implementa essa operação. O sinal - significa privado."),
-               con("DER e UML","No DER, CURSO.campus_id é uma FK (chave estrangeira): guarda o identificador do campus. No UML, a associação entre Campus e Curso representa o vínculo entre os objetos. São duas visões complementares; não basta converter tabelas automaticamente em classes.")
+               con("Operações e visibilidade","Leia +listarCursos(): List<Curso> em partes: + indica acesso público; listarCursos é o nome; () significa sem parâmetros; List<Curso> representa o retorno (uma lista de objetos Curso), na convenção adotada nesta aula. O método é o código que implementa essa operação. O sinal - significa privado."),
+               con("DER e UML","No modelo lógico correspondente ao DER, CURSO.campus_id é uma FK (chave estrangeira): guarda o identificador do campus. No UML, a associação entre Campus e Curso representa o vínculo entre os objetos. São duas visões complementares; não basta converter tabelas automaticamente em classes.")
            ],"campusCurso",["Campus.listarCursos","Curso.nome","Curso.id"],"Curso descreve os atributos; Campus oferece uma operação para consultar os cursos associados.",
            "Exemplo guiado · uma classe, dois objetos",
            [
@@ -134,8 +166,8 @@ eda_study=[
            "Uma associação expressa a ligação entre instâncias. Para ler a multiplicidade, fixe um objeto de uma classe e observe a quantidade indicada perto da outra classe. Não leia como um fluxo de execução.",
            [
                con("Multiplicidade","1 significa exatamente um; 0..1, zero ou um; 0..*, zero ou muitos; 1..*, um ou mais. O número junto à classe Matricula indica quantas matrículas um estudante pode ter."),
-               con("Associação e vínculo","Um traço contínuo representa uma associação. Desempenho é uma classe de vínculo entre Matricula e Disciplina que guarda atributos próprios, como nota."),
-               con("Outros tipos de relação","Agregação compartilhada (losango vazio): relação todo–parte sem afirmar propriedade exclusiva. Composição (losango preenchido): parte com no máximo um todo composto; a exclusão do todo elimina as partes ainda contidas. Generalização (triângulo vazio para a classe geral): uma especialização é um tipo da classe geral."),
+               con("Associação e vínculo","Um traço contínuo representa uma associação. Desempenho é uma classe de vínculo comum entre Matricula e Disciplina, com atributos próprios, como nota. Ela não usa a notação especial de classe de associação UML."),
+               con("Outros tipos de relação","Compare os três exemplos logo abaixo. Associação simples representa vínculo; agregação destaca todo–parte sem semântica universal de ciclo de vida; composição exige propriedade composta e exclusão das partes ainda ligadas. Generalização é diferente: representa uma relação é-um."),
            ],"trajetoria",["Estudante","Matricula"],"Observe os dois extremos da associação Estudante–Matricula, e a turma que cada matrícula referencia.",
            "Exemplo guiado · a trajetória de EST001",
            [
@@ -167,7 +199,7 @@ eda_study=[
            "O modelo atual guarda um único Desempenho consolidado por matrícula e disciplina. Precisamos agora guardar detalhes bimestrais sem destruir esse resultado. A decisão de como evoluir deve ser revisada, não copiada da primeira resposta de IA.",
            [
                con("Mudança de granularidade","Uma nota por bimestre se refere a um nível de detalhe diferente da nota consolidada. Não se deve substituir um valor pelo outro."),
-               con("Propriedade e ciclo de vida","Composição é uma alternativa quando a parte tem propriedade exclusiva e não pode permanecer depois da exclusão do todo. Não conclua que há composição apenas porque existe uma chave estrangeira."),
+               con("Propriedade e ciclo de vida","Use composição quando o requisito determina propriedade exclusiva e exclusão das partes ainda ligadas ao todo. Uma parte pode ser desligada antes da exclusão se o modelo permitir. Neste novo requisito, a etapa não pode ser transferida. Uma FK, sozinha, não determina composição."),
                con("Verificação de uma proposta","Confira classes e operações, multiplicidades, unicidade da etapa e dois registros fictícios. As operações declaradas são contratos de comportamento a implementar, não código executado pela aula."),
            ],"resultado",["Desempenho"],"O recorte mostra o modelo antes da mudança e a classe que controla o resultado consolidado.",
            "Exemplo guiado · distinguir dois bimestres",
@@ -300,7 +332,7 @@ mem_study=[
                con("Classe e objeto","PontoMemoria é uma classe. p01: PontoMemoria e p02: PontoMemoria são objetos com diferentes localizações. A classe descreve quais atributos e operações todos esses objetos têm."),
                con("Atributos","Leia -latitude: Real: - significa privado, latitude é o nome e Real é um número que pode ter parte decimal. String = texto; Integer = inteiro; Boolean = verdadeiro/falso (true/false). O período histórico pertence a Relato, não ao lugar."),
                con("Operações e visibilidade","Leia +coordenadasValidas(): Boolean: + significa público; coordenadasValidas é o nome; () significa sem parâmetros; Boolean indica que retorna verdadeiro ou falso. O método é o código que implementa a operação."),
-               con("DER e UML","No DER, RELATO.ponto_memoria_id é uma FK (chave estrangeira): guarda o identificador do lugar. No UML, a associação entre Relato e PontoMemoria expressa o vínculo entre objetos. O DER e o UML são complementares; não se trata de conversão automática.")
+               con("DER e UML","No modelo lógico correspondente ao DER, RELATO.ponto_memoria_id é uma FK (chave estrangeira): guarda o identificador do lugar. No UML, a associação entre Relato e PontoMemoria expressa o vínculo entre objetos. O DER e o UML são complementares; não se trata de conversão automática.")
            ],"pontoRelato",["PontoMemoria.latitude","PontoMemoria.longitude","Relato.periodoHistorico","PontoMemoria.coordenadasValidas"],
            "A localização é responsabilidade do ponto; a história e o período pertencem ao relato.",
            "Exemplo guiado · objetos e localização",
@@ -315,7 +347,7 @@ mem_study=[
            [
                con("Multiplicidade","1 = exatamente um; 0..1 = zero ou um; 0..* = zero ou muitos; 1..* = um ou mais. Cada Relato deve ter pelo menos um vínculo de tema. Um Tema pode participar de vários vínculos."),
                con("Classes de vínculo","RelatoTema e RelatoFonte representam cada par associado. Elas não precisam ter atributos de chave estrangeira duplicados no diagrama conceitual: suas associações expressam os pares. São classes comuns de vínculo neste modelo."),
-               con("Outros tipos de relação","Associação é um traço contínuo. Agregação (losango vazio) indica todo–parte sem propriedade exclusiva estabelecida. Composição (losango preenchido) indica que uma parte pertence a no máximo um todo composto; excluir o todo elimina as partes ainda contidas. Generalização (triângulo vazio) aponta para o tipo mais geral.")
+               con("Outros tipos de relação","Compare os três exemplos logo abaixo. Associação simples representa vínculo; agregação destaca todo–parte sem semântica universal de ciclo de vida; composição exige propriedade composta e exclusão das partes ainda ligadas. Generalização é diferente: representa uma relação é-um.")
            ],"temas",["RelatoTema"],"O vínculo permite representar vários temas de um relato e reutilizar o mesmo tema.",
            "Exemplo guiado · tema Trabalho",
            [
@@ -589,7 +621,7 @@ def compile_track(key,classes,relations,extra,hypo_rels,evolved,evolved_rels,vie
                 der=base["mermaid"],study=study,questions=qs,rules=rules,scenario=scenario,solution=sol,
                 evolvedClasses=evolved,evolvedRelations=evolved_rels)
 
-DATA=dict(version=VERSION,activity=ACTIVITY,missions=MISSIONS,tracks={
+DATA=dict(version=VERSION,activity=ACTIVITY,missions=MISSIONS,relationshipExamples=RELATIONSHIP_EXAMPLES,relationshipDecision=RELATIONSHIP_DECISION,tracks={
     "eda":compile_track("eda",eda_classes,eda_rels,eda_extra,eda_hypo_rels,eda_new,eda_new_rels,eda_views,eda_study,eda_questions,eda_rules,
        "Registrar notas e frequências de 1 a 4 bimestres sem alterar automaticamente o resultado consolidado. Cada etapa é detalhe exclusivo de um Desempenho, não pode ser transferida e deixa de existir se ele for excluído; o resultado pode existir antes de suas etapas. Não permita repetir o bimestre para a mesma matrícula/disciplina.",
        dict(description="ResultadoEtapa guarda bimestre, nota e frequência, com uma operação de atualização. Desempenho conserva sua identificação por matrícula/disciplina e passa a registrar as etapas, validando o intervalo 1 a 4, valores e unicidade. A composição fica no Desempenho devido ao requisito explícito de propriedade e ciclo de vida; o limite é 0..4 etapas por Desempenho e exatamente um Desempenho por etapa.",
@@ -607,7 +639,7 @@ def write_outputs():
     (HERE/"gabarito-aula10-v10.json").write_text(json.dumps(bank,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     md=["# PPI I — Aula 10: do DER ao diagrama de classes UML",
         "**IFMA · Campus Itapecuru-Mirim · Técnico em Informática integrado ao Ensino Médio.**",
-        "**Versão 1.0 · 01/12/2026.**",
+        "**Revisão didática 1.1.2 · 02/12/2026 (modelos e avaliação v1.0).**",
         "[Abrir o Laboratório Vivo](https://thalesvalente.github.io/teaching-interdisciplinary-project/lessons/aula-10-diagrama-de-classes/laboratorio.html).",
         "## Finalidade e continuidade",
         "Aula de 50 minutos, preparada como continuidade da Aula 09, que apresentou o DER e o modelo lógico dos dois projetos. Corresponde à Unidade U4 do plano de ensino PPI I: classes, objetos, responsabilidades e rastreabilidade entre requisitos, dados e POO. É uma proposta de replanejamento didático; não altera o plano SUAP, o instrumento PPI1-4C ou notas anteriores.",
@@ -624,9 +656,13 @@ def write_outputs():
         "## Notação",
         "- Um retângulo de classe tem compartimentos para nome, atributos e operações. Atributos: `-nome: String`; operações: `+aceita(d: Disciplina): Boolean`. + indica público; - privado; # protegido; ~ visibilidade de pacote.",
         "- Em cada associação, a multiplicidade junto à classe B indica quantos objetos B podem se ligar a um objeto A. 0..*, 1..*, 0..1, 1 e 0..4 seguem essa leitura. Usamos traço contínuo sem indicar navegabilidade.",
-        "- Triângulo vazio aponta para a classe geral. Losango vazio indica agregação compartilhada, sem implicar ciclo de vida. Losango preenchido indica composição; a parte tem no máximo um proprietário composto simultâneo e é eliminada com o todo se estiver contida nele.",
+        "- Triângulo vazio aponta para a classe geral. O losango vazio indica agregação compartilhada: a semântica precisa depende do domínio, não implica exclusividade ou exclusão. O losango preenchido indica composição: no máximo um proprietário composto simultâneo; a exclusão do todo elimina as partes ainda ligadas. Se permitido pelo modelo, uma parte pode ser destacada antes da exclusão. Ambos os losangos ficam junto ao todo (OMG UML 2.5.1, seção 11.2.3).",
         "- Os SVGs são derivados dos mesmos membros, relações e multiplicidades usados para gerar o Mermaid. O código Mermaid escreve o tipo antes do nome de alguns membros e separa o tipo de retorno por um espaço; a notação visual segue a forma UML nome: tipo. As figuras podem mostrar compartimentos vazios e assinaturas quebradas em linhas apenas para leitura.",
     ]
+    md.extend(["### Exemplos formativos de relações (fora dos modelos dos projetos)", RELATIONSHIP_DECISION])
+    for ex in RELATIONSHIP_EXAMPLES:
+        code = 'classDiagram\n    {} "{}" {} "{}" {} : {}'.format(ex["a"],ex["aMult"],ex["symbol"],ex["bMult"],ex["b"],ex["verb"])
+        md.extend(["#### "+ex["name"],ex["summary"],chr(96)*3+"mermaid\n"+code+"\n"+chr(96)*3,ex["caption"],ex["deletion"]])
     for k,d in DATA["tracks"].items():
         md.extend(["## "+d["title"],"### Modelo de domínio atual","\n```mermaid\n"+d["views"]["full"]["mermaid"]+"```","### Rastreabilidade DER–classes",
                    "| Entidade do DER | Classe UML | Responsabilidade proposta |","|---|---|---|"])

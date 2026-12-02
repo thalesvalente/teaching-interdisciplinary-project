@@ -35,3 +35,7 @@ A inicialização aceita o HTML v1.0 eventualmente retido no cache; o HTML novo 
 ### Slides interativos — Aula 10
 
 [Abrir slides](slides.html). 31 telas com duas trilhas, exemplos guiados do laboratório, checagens formativas sem nota (incluindo três casos contrastantes de associação/agregação/composição), diagramas ampliáveis e notas do professor (N). Use as setas, a lista de páginas e F para tela cheia. Em telas estreitas, modo de leitura vertical. O HTML é autônomo e a navegação dos slides não altera a atividade, o gabarito, o progresso ou o PDF. [Roteiro e verificação](../../docs/aula10/SLIDES-ROTEIRO-E-QA.md).
+
+### Revisão didática de 02/12/2026 (slides 1.1.1, laboratório 1.1.2)
+
+Os três exemplos de associação, agregação compartilhada e composição agora são derivados da mesma fonte para slides, estudo da missão 2 e legenda. A teoria diferencia o DER conceitual do modelo lógico (PK/FK), classes comuns de vínculo e a notação especial de classe de associação. O aluno pode voltar aos slides pelo cabeçalho da atividade. A avaliação permanece PPI-A10-LAB-1.0; nenhum progresso é reiniciado. [Revisão pedagógica integrada e QA](../../docs/aula10/REVISAO-INTEGRADA-2026-12-02.md).

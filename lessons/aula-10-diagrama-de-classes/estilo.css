@@ -91,3 +91,31 @@ dialog{background:#fff;color:var(--ink);border:1px solid #a9cabb;border-radius:1
 .completion-card>button{margin:6px 5px 6px 0}
 /* Layout legado: o HTML 1.0 tem apenas PDF/Novo grupo na barra. */
 @media(max-width:1000px){.score-actions:has(#newTeam){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Teoria comum: diagramas de relacionamento legíveis em telas estreitas. */
+.relationship-guide{margin:18px 0 22px;min-width:0}
+.relationship-guide>.muted{margin:8px 0;font-size:.92rem}
+.relationship-card{margin:12px 0;padding:14px;border:1px solid #cddfd3;border-radius:9px;background:#f6faf7;min-width:0}
+.relationship-card h4{margin:0 0 5px;color:var(--green);font-size:1.06rem}
+.relation-summary{margin:0 0 8px}
+.relationship-picture{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.7fr) minmax(0,1fr);align-items:center;gap:0;padding:9px 0;min-width:0}
+.relationship-node{text-align:center;min-width:0;overflow-wrap:anywhere;background:white;border:1.5px solid #518263;border-radius:5px;padding:10px 4px;font-weight:700;font-size:.94rem;line-height:1.25}
+.relationship-edge{position:relative;text-align:center;padding-top:31px;min-width:0}
+.relationship-mult{display:flex;justify-content:space-between;position:absolute;inset:0 4px auto;color:#24543a;font:700 .83rem/1.2 ui-monospace,Consolas,monospace}
+.relationship-mult span{white-space:nowrap}
+.relationship-line{height:2px;background:#386951;position:relative}
+.relationship-diamond{position:absolute;top:50%;left:3px;transform:translateY(-50%) rotate(45deg);width:14px;height:14px;border:1.7px solid #386951;background:white}
+.relationship-picture.composition .relationship-diamond{background:#386951}
+.relationship-verb{display:block;font-size:.78rem;color:#415b4d;padding:5px 2px 0;overflow-wrap:anywhere}
+.relationship-card .relation-caption{font-size:.88rem;color:#415b4d;margin:5px 0 10px}
+.relationship-card .relation-detail{font-size:.91rem;margin:7px 0}
+.relationship-guide .relation-decision{margin:12px 0}
+@media(max-width:600px){
+ .relationship-picture{grid-template-columns:1fr;justify-items:center;padding:10px 0}
+ .relationship-node{width:min(100%,186px);font-size:.96rem}
+ .relationship-edge{width:100%;height:63px;padding:0}
+ .relationship-line{height:100%;width:2px;position:absolute;top:0;left:calc(50% - 1px)}
+ .relationship-diamond{top:3px;left:50%;transform:translateX(-50%) rotate(45deg)}
+ .relationship-mult{inset:4px auto 4px calc(50% + 14px);flex-direction:column;align-items:start}
+ .relationship-verb{position:absolute;top:50%;right:calc(50% + 9px);transform:translateY(-50%);padding:0}
+}

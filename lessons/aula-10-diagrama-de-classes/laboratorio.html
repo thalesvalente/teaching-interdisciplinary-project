@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="description" content="Aula 10 da PPI I — estudo dirigido e laboratório interativo de diagramas de classes UML.">
 <title>PPI I · Aula 10 — Do DER ao diagrama de classes</title>
-<link rel="stylesheet" href="./estilo.css?rev=111">
+<link rel="stylesheet" href="./estilo.css?rev=112">
 </head>
 <body id="inicio">
 <a class="skip" href="#learning">Ir para o estudo dirigido</a>
@@ -15,7 +15,7 @@
   <div class="wrap">
     <div class="masthead">
       <a class="brand" href="../../"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>IFMA <span class="brand-divider">·</span> Campus Itapecuru-Mirim<br><small>Prática Profissional Integrada I</small></span></a>
-      <nav aria-label="Caminho da aula"><a href="../aula-09-do-requisito-ao-modelo/laboratorio.html">← Aula 09</a><a href="../../">Portal de aulas</a></nav>
+      <nav aria-label="Caminho da aula"><a href="../aula-09-do-requisito-ao-modelo/laboratorio.html">← Aula 09</a><a href="./slides.html?rev=111">Slides da aula</a><a href="../../">Portal de aulas</a></nav>
     </div>
     <div class="hero-body">
       <div>
@@ -32,7 +32,7 @@
           <div class="bridge-arrow" aria-label="passa para">→</div>
           <div class="mini-class mini-uml"><b>Classe</b><div>−id: String<br>−nome: String</div><div>+consultar(): Boolean</div></div>
         </div>
-        <p><strong>O que muda?</strong> A entidade descreve dados. A classe descreve objetos e pode oferecer operações.</p>
+        <p><strong>O que muda?</strong> O modelo de dados descreve entidades e vínculos; o modelo de classes descreve objetos e operações. A FK permanece no banco; no UML, a associação representa a ligação (não exibida neste recorte).</p>
       </div>
     </div>
     <div class="identity" id="escolherProjeto">
@@ -76,7 +76,7 @@
 <noscript><div class="wrap banner">Ative o JavaScript para usar o laboratório interativo. Consulte os modelos e o roteiro em <a href="https://github.com/thalesvalente/teaching-interdisciplinary-project/blob/main/docs/aula10/MODELOS-DE-DOMINIO.md">Documentação da Aula 10</a>.</div></noscript>
 <main class="wrap main-wrap">
   <div class="section-head"><div><p class="eyebrow">SEU PERCURSO</p><h2>Uma missão de cada vez</h2></div><p class="subtle">Cada missão vale 2,50 pontos.<br>Não há desconto por pistas ou revisões.</p></div>
-  <p id="initStatus" class="banner" role="status">Carregando as quatro missões… Se o conteúdo não aparecer, <a href="./laboratorio.html?rev=111">abra a versão atualizada</a> ou consulte a <a href="https://github.com/thalesvalente/teaching-interdisciplinary-project/blob/main/docs/aula10/MODELOS-DE-DOMINIO.md">documentação dos modelos</a>. Seu progresso continua neste navegador.</p>
+  <p id="initStatus" class="banner" role="status">Carregando as quatro missões… Se o conteúdo não aparecer, <a href="./laboratorio.html?rev=112">abra a versão atualizada</a> ou consulte a <a href="https://github.com/thalesvalente/teaching-interdisciplinary-project/blob/main/docs/aula10/MODELOS-DE-DOMINIO.md">documentação dos modelos</a>. Seu progresso continua neste navegador.</p>
   <nav id="missionNav" tabindex="-1" class="missions" aria-label="Missões da aula"></nav>
   <div class="layout">
     <section id="learning" class="card learning" aria-label="Estudo dirigido e avaliação">
@@ -120,7 +120,7 @@
     </ul>
   </section>
 </main>
-<footer><div class="wrap"><b>IFMA · PPI I</b><span>Laboratório Vivo · Aula 10 · revisão 1.1.1 (avaliação v1.0)</span><a href="../../">Portal da disciplina</a></div></footer>
+<footer><div class="wrap"><b>IFMA · PPI I</b><span>Laboratório Vivo · Aula 10 · revisão didática 1.1.2 (avaliação v1.0)</span><a href="../../">Portal da disciplina</a></div></footer>
 </div>
 
 <dialog id="diagramDialog" class="viewer" aria-labelledby="viewerTitle">
@@ -142,20 +142,21 @@
     </div>
     <h3>Relações e multiplicidades</h3>
     <div class="symbol-list">
-      <div class="symbol-row"><svg viewBox="0 0 134 40" aria-label="Linha contínua" role="img"><path d="M8 20 H126" fill="none" stroke="#264e39" stroke-width="2.4"/></svg><div><b>Associação</b><p>Vínculo entre objetos. Leia a quantidade de cada extremidade do outro lado.</p></div></div>
+      <div class="symbol-row" data-relation-legend="association"><svg viewBox="0 0 134 40" aria-label="Linha contínua" role="img"><path d="M8 20 H126" fill="none" stroke="#264e39" stroke-width="2.4"/></svg><div><b>Associação</b><p>Vínculo entre objetos, sem propriedade implícita. Ex.: Professor leciona Disciplina.</p></div></div>
       <div class="symbol-row"><svg viewBox="0 0 134 40" aria-label="Triângulo vazio aponta para a classe geral" role="img"><path d="M8 20 H104" stroke="#264e39" stroke-width="2.4"/><path d="M104 10 L126 20 L104 30 Z" fill="white" stroke="#264e39" stroke-width="2"/></svg><div><b>Generalização (herança)</b><p>Relação é-um. O triângulo vazio aponta para a classe geral.</p></div></div>
-      <div class="symbol-row"><svg viewBox="0 0 134 40" aria-label="Losango vazio no todo" role="img"><path d="M34 20 H126" stroke="#264e39" stroke-width="2.4"/><path d="M8 20 L21 10 L34 20 L21 30 Z" fill="white" stroke="#264e39" stroke-width="2"/></svg><div><b>Agregação compartilhada</b><p>Losango vazio junto ao todo; não determina a exclusão ou propriedade exclusiva da parte.</p></div></div>
-      <div class="symbol-row"><svg viewBox="0 0 134 40" aria-label="Losango preenchido no todo" role="img"><path d="M34 20 H126" stroke="#264e39" stroke-width="2.4"/><path d="M8 20 L21 10 L34 20 L21 30 Z" fill="#264e39" stroke="#264e39" stroke-width="2"/></svg><div><b>Composição</b><p>Losango preenchido no todo. Parte sob propriedade composta de no máximo um todo, com ciclo de vida associado.</p></div></div>
+      <div class="symbol-row" data-relation-legend="aggregation"><svg viewBox="0 0 134 40" aria-label="Losango vazio no todo" role="img"><path d="M34 20 H126" stroke="#264e39" stroke-width="2.4"/><path d="M8 20 L21 10 L34 20 L21 30 Z" fill="white" stroke="#264e39" stroke-width="2"/></svg><div><b>Agregação compartilhada</b><p>Losango vazio junto ao todo; não determina exclusão ou propriedade exclusiva da parte. Ex.: Playlist agrupa Música.</p></div></div>
+      <div class="symbol-row" data-relation-legend="composition"><svg viewBox="0 0 134 40" aria-label="Losango preenchido no todo" role="img"><path d="M34 20 H126" stroke="#264e39" stroke-width="2.4"/><path d="M8 20 L21 10 L34 20 L21 30 Z" fill="#264e39" stroke="#264e39" stroke-width="2"/></svg><div><b>Composição</b><p>Losango preenchido no todo. Parte sob propriedade de no máximo um todo composto por vez; excluir o todo elimina as partes ainda ligadas. Ex.: Pedido contém ItemPedido.</p></div></div>
     </div>
+    <p class="callout" id="legendDecision">É apenas vínculo? Associação. É todo–parte sem propriedade exclusiva? Agregação é opcional. Propriedade exclusiva e exclusão das partes ainda ligadas? Composição.</p>
     <div class="multiplicities"><div><code>1</code><span>exatamente um</span></div><div><code>0..1</code><span>opcional, até um</span></div><div><code>0..*</code><span>zero ou muitos</span></div><div><code>1..*</code><span>um ou muitos</span></div><div><code>0..4</code><span>zero a quatro</span></div></div>
     <p class="callout"><strong>Dica:</strong> o número junto a B informa quantos objetos B podem estar associados a um objeto A. A FK no DER não define uma relação de composição nem de herança. A cor âmbar nos diagramas indica somente foco de leitura.</p>
   </div>
 </dialog>
 <section id="report" aria-label="Comprovante de avaliação"></section>
-<script src="./conteudo.js?rev=111"></script>
+<script src="./conteudo.js?rev=112"></script>
 <script src="./estado.js"></script>
 <script src="./pdf-lib.min.js"></script>
 <script src="./pdf-report.js"></script>
-<script src="./laboratorio-r111.js"></script>
+<script src="./laboratorio-r112.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 **IFMA · Campus Itapecuru-Mirim · Técnico em Informática integrado ao Ensino Médio.**
 
-**Versão 1.0 · 01/12/2026.**
+**Revisão didática 1.1.2 · 02/12/2026 (modelos e avaliação v1.0).**
 
 [Abrir o Laboratório Vivo](https://thalesvalente.github.io/teaching-interdisciplinary-project/lessons/aula-10-diagrama-de-classes/laboratorio.html).
 
@@ -31,9 +31,52 @@ O snapshot `base-aula09.json` foi extraído da Aula 09 v1.9 no commit `bf5eb2243
 
 - Em cada associação, a multiplicidade junto à classe B indica quantos objetos B podem se ligar a um objeto A. 0..*, 1..*, 0..1, 1 e 0..4 seguem essa leitura. Usamos traço contínuo sem indicar navegabilidade.
 
-- Triângulo vazio aponta para a classe geral. Losango vazio indica agregação compartilhada, sem implicar ciclo de vida. Losango preenchido indica composição; a parte tem no máximo um proprietário composto simultâneo e é eliminada com o todo se estiver contida nele.
+- Triângulo vazio aponta para a classe geral. O losango vazio indica agregação compartilhada: a semântica precisa depende do domínio, não implica exclusividade ou exclusão. O losango preenchido indica composição: no máximo um proprietário composto simultâneo; a exclusão do todo elimina as partes ainda ligadas. Se permitido pelo modelo, uma parte pode ser destacada antes da exclusão. Ambos os losangos ficam junto ao todo (OMG UML 2.5.1, seção 11.2.3).
 
 - Os SVGs são derivados dos mesmos membros, relações e multiplicidades usados para gerar o Mermaid. O código Mermaid escreve o tipo antes do nome de alguns membros e separa o tipo de retorno por um espaço; a notação visual segue a forma UML nome: tipo. As figuras podem mostrar compartimentos vazios e assinaturas quebradas em linhas apenas para leitura.
+
+### Exemplos formativos de relações (fora dos modelos dos projetos)
+
+É apenas vínculo? Associação. É todo–parte sem propriedade exclusiva? Agregação é opcional. Propriedade exclusiva e exclusão das partes ainda ligadas? Composição.
+
+#### Associação simples
+
+Há apenas um vínculo; não existe intenção todo–parte.
+
+```mermaid
+classDiagram
+    Professor "0..*" -- "0..*" Disciplina : leciona
+```
+
+Um professor pode lecionar zero ou várias disciplinas; uma disciplina pode ter zero ou vários professores.
+
+Excluir um professor não significa excluir a disciplina. A associação não define essa regra.
+
+#### Agregação compartilhada
+
+O todo agrupa partes; o losango vazio destaca essa intenção, sem impor propriedade exclusiva.
+
+```mermaid
+classDiagram
+    Playlist "0..*" o-- "0..*" Música : agrupa
+```
+
+Uma playlist agrupa músicas do catálogo. A mesma música pode integrar outras playlists ou nenhuma.
+
+Neste exemplo, excluir a playlist não apaga a música do catálogo. A regra é do domínio, não do símbolo.
+
+#### Composição
+
+O todo tem propriedade exclusiva sobre as partes enquanto vinculadas e controla seu ciclo de vida.
+
+```mermaid
+classDiagram
+    Pedido "1" *-- "0..*" ItemPedido : contém
+```
+
+Um pedido em rascunho pode estar vazio. Cada ItemPedido pertence a exatamente um Pedido.
+
+Excluir o pedido elimina as linhas ainda ligadas a ele. O Produto do catálogo continua existindo.
 
 ## EDA — Evasão e Permanência Estudantil
 

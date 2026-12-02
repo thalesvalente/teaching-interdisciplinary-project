@@ -63,3 +63,10 @@ As 16 tabelas, os 18 passos de exemplos guiados, as classes, os 21 recortes UML 
 - Chrome: 370 estados percorridos (31 × duas trilhas × cinco viewports + 60 estados de feedback dos três casos). Nenhum excesso de largura, conteúdo fora do slide ou erro JS; fator mínimo de ajuste 0,9506.
 - Revisão visual do losango e da leitura da multiplicidade: em 320 px os exemplos são verticais; nos demais, horizontais. Reteste dos 50 estados dos cinco slides revisados nas duas trilhas e cinco resoluções, sem sobreposição dos símbolos com os rótulos, sem overflow; fator mínimo 0,9560.
 - Somente a apresentação, seu roteiro, o README da aula e o teste foram atualizados. Não há mudança no laboratório, modelos, pontuação, PDF ou portal.
+
+## Revisão integrada de 02/12/2026 — slides v1.1.1
+
+- As ilustrações de associação, agregação compartilhada e composição, as multiplicidades e a regra de decisão agora são derivadas de uma fonte comum à teoria do laboratório.
+- Precisões: distingue DER conceitual de modelo lógico; o losango vazio destaca agrupamento, mas não implica uma regra universal de exclusão; na composição importa a propriedade exclusiva simultânea e o destino das partes ligadas ao todo.
+- Mantidos os 31 slides, os 21 recortes não evoluídos, os 18 passos, os exemplos interativos e as quatro pontes com a atividade.
+- Teste estático PASS. Regressão no Chrome: 310 telas (31 × 2 trilhas × 5 viewports), mais 30 pares de feedback incorreto/correto, fator mínimo 0,9506; sem transbordamento horizontal, recorte de conteúdo, sobreposição entre losango e multiplicidade ou erro de inicialização observado. O laboratório também foi retestado, conforme [revisão integrada](REVISAO-INTEGRADA-2026-12-02.md).

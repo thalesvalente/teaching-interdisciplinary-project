@@ -33,8 +33,8 @@
   const note=(text,cls='muted')=>el('p',cls,text);
   const strong=(text)=>el('strong','',text);
   function highlight(text){
-    const host=el('span');const parts=String(text??'').split(/(\b(?:classe|objeto|atributo|operação|operações|multiplicidade|multiplicidades|associação|responsabilidade|composição|generalização|encapsulamento|DER|UML|FK|PK)\b)/giu);
-    for(const part of parts)host.append(/^(?:classe|objeto|atributo|operação|operações|multiplicidade|multiplicidades|associação|responsabilidade|composição|generalização|encapsulamento|DER|UML|FK|PK)$/iu.test(part)?strong(part):document.createTextNode(part));
+    const host=el('span');const parts=String(text??'').split(/(\b(?:classe|objeto|atributo|operação|operações|multiplicidade|multiplicidades|associação|agregação|responsabilidade|composição|generalização|encapsulamento|DER|UML|FK|PK)\b)/giu);
+    for(const part of parts)host.append(/^(?:classe|objeto|atributo|operação|operações|multiplicidade|multiplicidades|associação|agregação|responsabilidade|composição|generalização|encapsulamento|DER|UML|FK|PK)$/iu.test(part)?strong(part):document.createTextNode(part));
     return host;
   }
   function teaching(tag,cls,text){const n=el(tag,cls);n.append(highlight(text));return n;}
@@ -159,7 +159,18 @@
     if(!activeViewer)return;const vp=$('viewerViewport'),ratioW=(vp.clientWidth-20)/activeViewer.w,ratioH=(vp.clientHeight-20)/activeViewer.h;
     applyZoom(Math.min(1.15,widthOnly?ratioW:Math.min(ratioW,ratioH)),false);
   }
-  function openLegend(){if(!$('legendDialog').open){$('legendDialog').showModal();$('closeLegend').focus();}}
+  function openLegend(){if(!$('legendDialog').open){
+    if(Array.isArray(D.relationshipExamples)){
+      for(const x of D.relationshipExamples){
+        const row=$('legendDialog').querySelector('[data-relation-legend="'+x.kind+'"]');
+        if(row){
+          const p=row.querySelector('p');if(p)p.textContent=x.summary+' Exemplo: '+x.a+' '+x.verb+' '+x.b+'. '+x.deletion;
+        }
+      }
+      if($('legendDecision'))$('legendDecision').textContent=D.relationshipDecision;
+    }
+    $('legendDialog').showModal();$('closeLegend').focus();
+  }}
   function closeAtBackdrop(ev){if(ev.target!==ev.currentTarget)return;const box=ev.currentTarget.getBoundingClientRect();if(ev.clientX<box.left||ev.clientX>box.right||ev.clientY<box.top||ev.clientY>box.bottom)ev.currentTarget.close();}
   $('closeLegend').addEventListener('click',()=>$('legendDialog').close());
   $('closeViewer').addEventListener('click',()=>$('diagramDialog').close());
@@ -239,6 +250,34 @@
     t.phase=p;selected=null;save();renderAll();scrollFocus(p==='study'?$('study'):$('question'));
   }
   $('studyTab').addEventListener('click',()=>phase('study'));$('quizTab').addEventListener('click',()=>phase('quiz'));
+  function relationshipGuide(){
+    // Fallback for stale cached data: leave the original theory and symbols available.
+    if(!Array.isArray(D.relationshipExamples)||!D.relationshipExamples.length)return null;
+    const host=el('section','relationship-guide');
+    host.setAttribute('aria-label','Comparação entre associação, agregação e composição');
+    host.append(el('h3','subheading','Três relacionamentos: quando usar cada um?'),note('Exemplos didáticos, fora dos modelos EDA e Memórias. Observe os símbolos e o que acontece ao excluir um objeto.','muted'));
+    for(const x of D.relationshipExamples){
+      const box=el('article','relationship-card');
+      box.dataset.relationship=x.kind;
+      box.append(el('h4','',x.name),teaching('p','relation-summary',x.summary));
+      const picture=el('div','relationship-picture '+x.kind);
+      picture.setAttribute('role','img');
+      picture.setAttribute('aria-label',x.name+': '+x.a+' ('+x.aMult+') '+x.verb+' '+x.b+' ('+x.bMult+'). '+(x.kind==='association'?'Traço simples.':'Losango no lado de '+x.a+'.'));
+      const edge=el('div','relationship-edge'),mult=el('div','relationship-mult'),line=el('div','relationship-line');
+      mult.append(el('span','',x.aMult),el('span','',x.bMult));
+      if(x.kind!=='association')line.append(el('span','relationship-diamond'));
+      edge.append(mult,line,el('span','relationship-verb',x.verb));
+      picture.append(el('div','relationship-node',x.a),edge,el('div','relationship-node',x.b));
+      const use=el('p','relation-detail');use.append(strong('Quando usar: '),document.createTextNode(x.when));
+      const deletion=el('p','relation-detail');deletion.append(strong('Ao excluir: '),document.createTextNode(x.deletion));
+      box.append(picture,note(x.caption,'relation-caption'),use,deletion);host.append(box);
+    }
+    const decision=el('p','callout relation-decision');
+    decision.append(strong('Como decidir? '),document.createTextNode(D.relationshipDecision));host.append(decision);
+    host.append(note('O losango sempre fica no lado do todo. A UML não impõe uma regra universal de exclusão na agregação compartilhada. Na composição, a parte pode ser desligada antes da exclusão se o modelo permitir.','muted'));
+    host.append(note('Nos modelos atuais das duas trilhas, os vínculos são associações simples. Uma FK ou a multiplicidade 1 não basta para concluir que existe composição.','muted'));
+    return host;
+  }
   function renderStudy(){
     const t=current(),m=t.mission,s=track().study[m],host=$('studyBody');host.replaceChildren();
     const h=el('div','study-head');h.append(el('p','eyebrow','MISSÃO '+(m+1)+' · '+D.missions[m].time),el('h2','',s.title),note('Objetivo: '+D.missions[m].goal,'objective'),teaching('p','intro',s.intro));host.append(h);
@@ -246,6 +285,7 @@
     host.append(el('h3','subheading','O que você precisa compreender'));
     const grid=el('div','concepts');
     for(const concept of s.concepts){const c=el('article','concept');c.append(el('h4','',concept.title),teaching('p','',concept.text));grid.append(c);}host.append(grid);
+    if(m===1){const examples=relationshipGuide();if(examples)host.append(examples);}
     if(m===3){const box=el('div','case');box.append(el('h3','','Novo requisito · hipótese'),teaching('p','',track().scenario),note('A proposta não deve modificar a base fictícia existente. O prompt da IA está na seção Evolução do modelo.','tiny'));host.append(box);}
     host.append(el('h3','subheading','Leia o modelo'),diagram(s.view,{focus:s.focus}),note('Foco de leitura: '+s.focusReason,'focus-note'));
     if(s.extra){const ex=el('section','hypothesis');ex.append(el('h3','',s.extra.title),teaching('p','',s.extra.text),diagram(s.extra.view));host.append(ex);}
@@ -375,7 +415,7 @@
       host.append(note('Os registros da Aula 09 representam valores dos objetos e seus vínculos na persistência. Todos são fictícios.','muted'));
       host.append(selectField('Tabela da base fictícia',t.refTable,Object.keys(d.tables).map(k=>[k,k]),v=>{t.refTable=v;save();renderReference();$('refTable').focus();},'refTable'),tableBlock({...d.tables[t.refTable],title:t.refTable+' · dados da Aula 09'}));
     }else if(t.ref==='compare'){
-      host.append(el('h3','','Duas visões do mesmo domínio'),note('O DER organiza dados e suas chaves. O UML organiza objetos, vínculos e responsabilidades. Nem toda classe vira uma tabela, nem toda associação determina uma FK diretamente.','muted'));
+      host.append(el('h3','','Duas visões do mesmo domínio'),note('O DER conceitual representa entidades e relações; o modelo lógico correspondente explicita as chaves. O diagrama de classes UML representa objetos, vínculos e responsabilidades. Nem toda classe vira uma tabela, nem toda associação determina uma FK diretamente.','muted'));
       const comparison=Object.entries(d.classes).filter(([,c])=>c.entity).map(([name,c])=>[c.entity,name,c.responsibility]);
       host.append(tableBlock({title:'Rastreabilidade',columns:['Entidade DER','Classe UML','Responsabilidade'],rows:comparison}));
       const pre=el('pre');pre.tabIndex=0;pre.append(el('code','',d.der));host.append(details('Ver DER original em Mermaid',[pre]));
