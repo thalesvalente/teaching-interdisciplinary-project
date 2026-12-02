@@ -5,27 +5,91 @@ const fmt=n=>n===null||n===undefined?'—':Number(n).toLocaleString('pt-BR',{min
 const normalize=s=>s.trim().toUpperCase(), valid=s=>/^[0-9]{8}\.ITA[0-9]{4}$/.test(s);
 const trackTitle=k=>BANK.tracks[k]?.title||'—';
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('').replace(/^(........)(....)(....)(....)(............)$/,'$1-$2-$3-$4-$5');
-let s={version:BANK.version,students:{},active:null}, selected='',busy=false,serverBest=null,serverMat=null,storageOK=true;
-try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x?.version===BANK.version&&x.students&&typeof x.students==='object')s=x}catch{}
-const active=()=>s.active&&s.students[s.active.mat]?.attempts?.find(a=>a.id===s.active.id);
+const MAX_MEMBERS=30;
+const roster=members=>members.map(x=>typeof x==='string'?normalize(x):normalize(x.matricula)).sort();
+const sameRoster=(a,b)=>JSON.stringify(roster(a))===JSON.stringify(roster(b));
+const countLabel=n=>n===1?'1 integrante':n+' integrantes';
+let s={version:BANK.version,layout:2,attempts:[],lastTeam:[],active:null},selected='',busy=false,serverBest=null,authenticated=false,rosterConfirmed=false,team=[],storageOK=true;
+try{
+ const x=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(x?.version===BANK.version&&x.layout===2&&Array.isArray(x.attempts)&&Array.isArray(x.lastTeam))s=x;
+ else if(x?.version===BANK.version&&x.students&&typeof x.students==='object'){
+  for(const [mat,student] of Object.entries(x.students))if(valid(mat)&&Array.isArray(student.attempts))for(const a of student.attempts)s.attempts.push({...a,members:[mat]});
+  if(x.active?.mat&&valid(x.active.mat)){s.lastTeam=[x.active.mat];s.active=x.active.id;}
+ }
+}catch{}
+s.attempts=s.attempts.filter(a=>a&&typeof a.id==='string'&&BANK.tracks[a.track]&&Array.isArray(a.answers)&&Array.isArray(a.order)&&Array.isArray(a.members)&&a.members.length>0&&a.members.length<=MAX_MEMBERS&&a.members.every(valid)&&new Set(a.members).size===a.members.length);
+const active=()=>s.attempts.find(a=>a.id===s.active);
+const restoreTeam=active()?.members||s.lastTeam;
+if(Array.isArray(restoreTeam)&&restoreTeam.length<=MAX_MEMBERS&&restoreTeam.every(valid)&&new Set(restoreTeam).size===restoreTeam.length)team=restoreTeam.map(matricula=>({matricula,codigo:''}));
+if(online||!active())s.active=null;else rosterConfirmed=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s));storageOK=true}catch{storageOK=false}$('storage').textContent=storageOK?'Progresso salvo neste navegador.':'Não foi possível salvar no navegador: mantenha a página aberta e baixe o PDF.';}
 function shuffled(xs){const a=xs.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function stats(a){const q=BANK.tracks[a.track].questions, parts=[0,0,0,0,0];a.answers.forEach((v,i)=>{if(v===q[i].correct)parts[q[i].mission]+=.5});return {parts,grade:parts.reduce((x,y)=>x+y,0),done:a.answers.filter(Boolean).length};}
-function completed(mat){return (s.students[mat]?.attempts||[]).filter(a=>a.answers?.length===20&&a.answers.every(Boolean));}
-function localBest(mat){let by={eda:null,memorias:null},best=null;for(const a of completed(mat)){const g=stats(a).grade;by[a.track]=by[a.track]===null?g:Math.max(by[a.track],g);if(best===null||g>best)best=g;}return {...by,best,attempts:completed(mat).length};}
+function stats(a){const q=BANK.tracks[a.track].questions,parts=[0,0,0,0,0];a.answers.forEach((v,i)=>{if(v===q[i].correct)parts[q[i].mission]+=.5});return {parts,grade:parts.reduce((x,y)=>x+y,0),done:a.answers.filter(Boolean).length};}
+const complete=a=>a.answers.length===20&&a.answers.every(Boolean);
+function completed(mat){return s.attempts.filter(a=>a.members.includes(mat)&&complete(a));}
+function localBest(mat){let by={eda:null,memorias:null},best=null;const rows=completed(mat);for(const a of rows){const g=stats(a).grade;by[a.track]=by[a.track]===null?g:Math.max(by[a.track],g);if(best===null||g>best)best=g;}return {...by,best,attempts:rows.length};}
 function rpc(name,...args){return new Promise((resolve,reject)=>{if(!online)return reject(Error('Recebimento indisponível nesta versão.'));const timer=setTimeout(()=>reject(Error('Tempo de confirmação esgotado; tente enviar novamente.')),45000);google.script.run.withSuccessHandler(v=>{clearTimeout(timer);resolve(v)}).withFailureHandler(e=>{clearTimeout(timer);reject(Error(e?.message||'Falha no envio.'))})[name](...args)})}
 function setStatus(text,type=''){const n=$('status');n.textContent=text;n.className='status '+type;}
-function matInput(){return normalize($('mat').value)}
-function credentials(){const m=matInput();if(!valid(m)||m!==normalize($('confirm').value))throw Error('Informe e confirme a matrícula no formato 20260000.ITA0000.');if(online&&!/^[A-F0-9]{20}$/.test(normalize($('code').value)))throw Error('Informe o código individual entregue pelo professor.');return m;}
-function history(){const m=matInput(),h=$('history');h.replaceChildren();if(online&&serverMat!==m){h.textContent='Confirme sua identificação para consultar as tentativas locais.';return;}const rows=valid(m)&&m===normalize($('confirm').value)?completed(m):[];if(!rows.length){h.textContent='Nenhuma tentativa concluída para esta matrícula neste navegador.';return;}for(const a of rows.slice().reverse()){const row=document.createElement('div');row.className='history-item';const p=document.createElement('span');p.textContent=trackTitle(a.track)+' · '+fmt(stats(a).grade)+'/10 · '+(a.receipt?'registrada':'local');const b=document.createElement('button');b.className='secondary';b.textContent='Reabrir comprovante';b.onclick=async()=>{try{const mat=credentials();if(mat!==m)throw Error('Confirme a matrícula.');if(online&&serverMat!==m){await signIn();if(serverMat!==m)return;}s.active={mat:m,id:a.id};a.feedback=false;save();render();$('finish').focus();}catch(e){setStatus(e.message,'err')}};row.append(p,b);h.append(row);}}
-function bestCard(){const mat=matInput(),local=valid(mat)&&mat===normalize($('confirm').value)&&(!online||serverMat===mat)?localBest(mat):{eda:null,memorias:null,best:null,attempts:0},b=online&&serverMat===mat&&serverBest?serverBest:local;
- $('bestE').textContent=fmt(b.eda);$('bestM').textContent=fmt(b.memorias);$('bestAll').textContent=fmt(b.best);$('bestCaption').textContent=online&&serverMat===mat&&serverBest?'Maior nota registrada na planilha entre todas as trilhas.':'Maior nota concluída neste navegador; não equivale a registro no Google.';
- $('countAttempts').textContent=b.attempts||0;history();
+function setMemberError(text){$('memberError').textContent=text;$('memberError').hidden=!text;}
+function memberCards(){return [...$('memberRows').querySelectorAll('.member-card')];}
+function renumber(){const cards=memberCards();cards.forEach((c,i)=>{c.querySelector('.member-number').textContent='Integrante '+(i+1);c.querySelector('[data-remove]').disabled=cards.length===1;});$('addMember').disabled=cards.length>=MAX_MEMBERS;}
+function addMember(member={matricula:'',codigo:''}){
+ if(memberCards().length>=MAX_MEMBERS)return;
+ const card=document.createElement('div');card.className='member-card';
+ card.innerHTML='<div class="member-head"><strong class="member-number"></strong><button type="button" class="secondary" data-remove>Remover</button></div><div class="fields"><label>Matrícula <input class="member-mat" maxlength="16" autocomplete="off" placeholder="20260000.ITA0000" spellcheck="false"></label><label>Confirme a matrícula <input class="member-confirm" maxlength="16" autocomplete="off" placeholder="20260000.ITA0000" spellcheck="false"></label>'+(online?'<label class="code-field">Código individual <input class="member-code" type="password" maxlength="20" autocomplete="off" placeholder="Fornecido pelo professor"></label>':'')+'</div>';
+ card.querySelector('.member-mat').value=member.matricula||'';card.querySelector('.member-confirm').value=member.matricula||'';
+ if(online)card.querySelector('.member-code').value=member.codigo||'';
+ card.addEventListener('input',()=>{if(!busy)setMemberError('');});
+ card.querySelector('[data-remove]').onclick=()=>{if(!busy&&memberCards().length>1){card.remove();renumber();setMemberError('');}};
+ $('memberRows').append(card);renumber();return card;
 }
-async function signIn(){try{const m=credentials();if(online){if(busy)return;busy=true;setStatus('Consultando seu registro…');serverBest=await rpc('consultarFinal',m,normalize($('code').value));serverMat=m;setStatus('Identificação confirmada. Escolha uma trilha.','ok');}else setStatus('Modo local: comprovante disponível, sem envio à planilha.','warn');bestCard();}catch(e){setStatus(e.message,'err')}finally{busy=false}}
-async function start(k){if(busy)return;try{const m=credentials();if(online&&serverMat!==m){await signIn();if(serverMat!==m)return;}if(!s.students[m])s.students[m]={attempts:[]};
- const unfinished=s.students[m].attempts.find(a=>a.track===k&&a.answers.length<20);if(unfinished){s.active={mat:m,id:unfinished.id};selected='';save();render();$('qPrompt').focus();return;}
- s.students[m].attempts.push({id:uuid(),track:k,answers:[],order:BANK.tracks[k].questions.map(q=>shuffled(q.options.map(o=>o.id))),created:new Date().toISOString(),receipt:null});const a=s.students[m].attempts.at(-1);s.active={mat:m,id:a.id};selected='';save();render();$('qPrompt').focus();
+function openTeam(){if(busy||active())return;$('memberRows').replaceChildren();(team.length?team:[{}]).forEach(addMember);setMemberError('');$('teamDialog').showModal();}
+async function confirmTeam(){
+ if(busy)return;
+ try{
+  let members=memberCards().map((c,i)=>{
+   const m=normalize(c.querySelector('.member-mat').value),confirm=normalize(c.querySelector('.member-confirm').value),codigo=online?normalize(c.querySelector('.member-code').value):'';
+   if(!valid(m)||m!==confirm)throw Error('Integrante '+(i+1)+': informe e confirme a matrícula no formato 20260000.ITA0000.');
+   if(online&&!/^[A-F0-9]{20}$/.test(codigo))throw Error('Integrante '+(i+1)+': informe o código individual.');
+   return {matricula:m,codigo};
+  });
+  if(!members.length||members.length>MAX_MEMBERS||new Set(members.map(m=>m.matricula)).size!==members.length)throw Error('Informe matrículas distintas, sem duplicatas.');
+  members.sort((a,b)=>a.matricula.localeCompare(b.matricula));
+  setMemberError('');busy=true;$('confirmTeam').disabled=true;$('closeTeam').disabled=true;$('addMember').disabled=true;memberCards().forEach(c=>{c.querySelector('[data-remove]').disabled=true;c.querySelectorAll('input').forEach(i=>i.disabled=true);});
+  let response=null;
+  if(online){response=await rpc('consultarFinalEquipe',members);if(!response?.ok||!sameRoster(response.members,members))throw Error('Não foi possível confirmar todos os integrantes.');}
+  team=members;authenticated=online;rosterConfirmed=true;serverBest=online&&team.length===1?response.summary:null;s.lastTeam=roster(team);save();
+  $('teamDialog').close();setStatus(countLabel(team.length)+' confirmado(s). Escolham a trilha.','ok');render();
+ }catch(e){setMemberError(e.message)}finally{busy=false;$('confirmTeam').disabled=false;$('closeTeam').disabled=false;memberCards().forEach(c=>c.querySelectorAll('input').forEach(i=>i.disabled=false));renumber()}
+}
+function teamConfirmed(){return team.length>0&&rosterConfirmed&&(!online||authenticated);}
+function drawTeam(){
+ $('teamCount').textContent=countLabel(team.length);$('teamList').innerHTML=team.length?team.map((m,i)=>'<span class="team-person">'+esc(m.matricula)+'</span>').join(''):'<p class="muted">Nenhum integrante cadastrado.</p>';
+ $('editTeam').textContent=team.length?'Editar integrantes':'Cadastrar integrantes';
+}
+function history(){
+ const h=$('history');h.replaceChildren();if(!teamConfirmed()){h.textContent='Cadastre os integrantes para consultar as tentativas.';return;}
+ const rows=s.attempts.filter(a=>complete(a)&&sameRoster(a.members,team));
+ if(!rows.length){h.textContent='Nenhuma tentativa concluída para esta formação neste navegador.';return;}
+ for(const a of rows.slice().reverse()){const row=document.createElement('div');row.className='history-item';const p=document.createElement('span');p.textContent=trackTitle(a.track)+' · '+fmt(stats(a).grade)+'/10 · '+(a.receipt?'registrada':'local')+' · '+countLabel(a.members.length);const b=document.createElement('button');b.className='secondary';b.textContent='Reabrir comprovante';b.onclick=()=>{if(!teamConfirmed()||!sameRoster(a.members,team))return;s.active=a.id;a.feedback=false;save();render();$('finish').focus();};row.append(p,b);h.append(row);}
+}
+function bestCard(){
+ drawTeam();const group=team.length>1;$('individualSummary').hidden=group;$('groupSummary').hidden=!group;
+ if(!group){
+  const m=team[0]?.matricula,b=teamConfirmed()?(online?serverBest:localBest(m)):null;
+  $('bestE').textContent=fmt(b?.eda);$('bestM').textContent=fmt(b?.memorias);$('bestAll').textContent=fmt(b?.best);$('countAttempts').textContent=b?.attempts||0;
+  $('bestCaption').textContent=online&&authenticated?'Maior nota registrada na planilha para esta matrícula.':'Maior nota concluída neste navegador; não equivale a registro no Google.';
+ }
+ history();
+}
+async function start(k){if(busy)return;try{
+ if(!teamConfirmed()){openTeam();return;}
+ const members=roster(team);
+ const unfinished=s.attempts.find(a=>a.track===k&&!complete(a)&&sameRoster(a.members,members));
+ if(unfinished){s.active=unfinished.id;selected='';save();render();$('qPrompt').focus();return;}
+ const a={id:uuid(),members,track:k,answers:[],order:BANK.tracks[k].questions.map(q=>shuffled(q.options.map(o=>o.id))),created:new Date().toISOString(),receipt:null};
+ s.attempts.push(a);s.active=a.id;selected='';save();render();$('qPrompt').focus();
  }catch(e){setStatus(e.message,'err')}}
 function goHome(){if(busy)return;s.active=null;selected='';save();render();$('identity').scrollIntoView({block:'start'});}
 function diagram(q,choice){
@@ -43,7 +107,7 @@ function render(){
  bestCard();const a=active();$('home').hidden=!!a;$('question').hidden=!a; $('finish').hidden=true;
  if(!a)return;
  const st=stats(a),i=a.answers.length,comp=i===20,qIndex=a.reviewIndex!==undefined?a.reviewIndex:(a.feedback===true&&i>0?i-1:i), q=BANK.tracks[a.track].questions[qIndex];
- $('trackNow').textContent=trackTitle(a.track);$('progress').value=i;$('progress').max=20;$('progressText').textContent=i+'/20 respondidas';$('score').textContent=fmt(st.grade);$('xp').textContent=String(st.grade*10)+' XP';
+ $('attemptTeam').textContent=countLabel(a.members.length)+' · '+a.members.join(' · ')+' · composição fixa nesta tentativa';$('trackNow').textContent=trackTitle(a.track);$('progress').value=i;$('progress').max=20;$('progressText').textContent=i+'/20 respondidas';$('score').textContent=fmt(st.grade);$('xp').textContent=String(st.grade*10)+' XP';
  $('missions').innerHTML=BANK.missions.map((m,j)=>'<div class="mission '+(j===Math.min(4,Math.floor(qIndex/4))?'current':'')+'"><span>'+String(j+1).padStart(2,'0')+'</span><div><b>'+esc(m)+'</b><small>'+Math.max(0,Math.min(4,i-j*4))+'/4 · '+fmt(st.parts[j])+' ponto(s)</small></div></div>').join('');
  if(comp&&!a.feedback&&a.reviewIndex===undefined){$('question').hidden=true;renderFinish(a,st);return;}
  if(!q){a.feedback=false;render();return;}
@@ -54,18 +118,22 @@ function render(){
  $('check').hidden=done;$('check').disabled=!selected;$('next').hidden=!done;$('next').textContent=comp?'Ver resultado final →':'Próxima questão →';$('feedback').innerHTML=done?visual(q,chosen):'';
  $('qStatus').textContent=done?'A resposta desta tentativa foi registrada.':'Selecione e confirme uma alternativa.';
 }
-function renderFinish(a,st){$('finish').hidden=false;$('finalTrack').textContent=trackTitle(a.track)+' · Matrícula: '+s.active.mat+' · Tentativa: '+a.id.slice(0,8);$('finalGrade').textContent=fmt(st.grade)+'/10';$('finalCorrect').textContent=st.grade*2+'/20 acertos';$('finalParts').innerHTML=BANK.missions.map((m,i)=>'<div class="part"><span>'+esc(m)+'</span><progress value="'+st.parts[i]+'" max="2"></progress><strong>'+fmt(st.parts[i])+'/2</strong></div>').join('');
+function renderFinish(a,st){$('finish').hidden=false;$('finalTrack').textContent=trackTitle(a.track)+' · '+countLabel(a.members.length)+' · Tentativa: '+a.id.slice(0,8);$('finalTeam').innerHTML=a.members.map(m=>'<span class="team-person">'+esc(m)+'</span>').join('');$('finalGrade').textContent=fmt(st.grade)+'/10';$('finalCorrect').textContent=st.grade*2+'/20 acertos';$('finalParts').innerHTML=BANK.missions.map((m,i)=>'<div class="part"><span>'+esc(m)+'</span><progress value="'+st.parts[i]+'" max="2"></progress><strong>'+fmt(st.parts[i])+'/2</strong></div>').join('');
  $('attemptReceipt').textContent=a.receipt?'Registro confirmado · '+a.receipt.receipt:(online?'Tentativa ainda não registrada. Envie para garantir a nota.':'Comprovante local — sem envio automático.');$('attemptReceipt').className='status '+(a.receipt?'ok':'warn');$('send').hidden=!online;$('send').disabled=!!a.receipt||busy;$('pdf').disabled=busy;$('print').disabled=busy;$('homeFromFinish').disabled=busy;
 }
-async function send(){const a=active();if(!a||a.answers.length!==20||busy)return;try{const m=credentials();if(m!==s.active.mat)throw Error('A matrícula deve corresponder à tentativa.');busy=true;renderFinish(a,stats(a));$('attemptReceipt').textContent='Registrando na planilha…';const r=await rpc('registrarFinal',{version:BANK.version,id:a.id,matricula:m,codigo:normalize($('code').value),track:a.track,answers:a.answers.slice()});if(!r?.ok||r.id!==a.id||r.matricula!==m||r.track!==a.track||r.grade!==stats(a).grade)throw Error('Recibo incompatível. Nenhum registro confirmado nesta tela.');a.receipt=r;serverBest=r;serverMat=m;save();bestCard();}catch(e){$('attemptReceipt').textContent=e.message;$('attemptReceipt').className='status err';busy=false;$('send').disabled=false;$('pdf').disabled=false;return;}finally{busy=false}renderFinish(a,stats(a));}
-async function pdf(){const a=active();if(!a||a.answers.length!==20||busy)return;try{if(!window.PDFLib)throw Error('Gerador de PDF indisponível. Recarregue ou use Imprimir.');busy=true;renderFinish(a,stats(a));const mat=s.active.mat,st=stats(a),r=a.receipt, best=r?r.best:localBest(mat).best;const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);let page=doc.addPage([595.28,841.89]),y=793;const clean=x=>String(x).replace(/[→]/g,'->').replace(/[✓]/g,'OK').replace(/[✕]/g,'X').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/…/g,'...');const ink=rgb(.08,.19,.13),green=rgb(.02,.35,.2);
+async function send(){const a=active();if(!a||!complete(a)||busy)return;try{
+ if(!teamConfirmed()||!sameRoster(a.members,team))throw Error('Confirme novamente os mesmos integrantes.');
+ busy=true;renderFinish(a,stats(a));$('attemptReceipt').textContent='Registrando na planilha…';
+ const r=await rpc('registrarFinal',{version:BANK.version,id:a.id,members:team,track:a.track,answers:a.answers.slice()});
+ if(!r?.ok||r.id!==a.id||!sameRoster(r.members,a.members)||r.track!==a.track||r.grade!==stats(a).grade)throw Error('Recibo incompatível. Nenhum registro confirmado nesta tela.');
+ a.receipt=r;if(team.length===1)serverBest=r;save();bestCard();
+ }catch(e){$('attemptReceipt').textContent=e.message;$('attemptReceipt').className='status err';return;}finally{busy=false;$('send').disabled=!!a.receipt;$('pdf').disabled=false;$('print').disabled=false;$('homeFromFinish').disabled=false;}renderFinish(a,stats(a));}
+async function pdf(){const a=active();if(!a||a.answers.length!==20||busy)return;try{if(!window.PDFLib)throw Error('Gerador de PDF indisponível. Recarregue ou use Imprimir.');busy=true;renderFinish(a,stats(a));const mats=a.members,mat=mats[0],st=stats(a),r=a.receipt,best=mats.length===1?(r?.best??localBest(mat).best):null;const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);let page=doc.addPage([595.28,841.89]),y=793;const clean=x=>String(x).replace(/[→]/g,'->').replace(/[✓]/g,'OK').replace(/[✕]/g,'X').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/…/g,'...');const ink=rgb(.08,.19,.13),green=rgb(.02,.35,.2);
  function line(text,size=11,f=font,color=ink){let words=clean(text).split(/\s+/),l='';for(const w of words){if(l&&f.widthOfTextAtSize(l+' '+w,size)>510){if(y<55){page=doc.addPage([595.28,841.89]);y=793;}page.drawText(l,{x:42,y,size,font:f,color});y-=size+6;l=w;}else l=l?l+' '+w:w;}if(l){if(y<55){page=doc.addPage([595.28,841.89]);y=793;}page.drawText(l,{x:42,y,size,font:f,color});y-=size+6;}}
- line('IFMA - Campus Itapecuru-Mirim',13,bold,green);line('PPI I | Avaliação integradora',20,bold,green);line('COMPROVANTE '+(r?'REGISTRADO':'LOCAL - NÃO ENVIADO'),12,bold);line('FORMATO_PDF: PPI-FINAL-PDF-1');line('VERSAO: '+BANK.version);line('MATRICULA: '+mat);line('TRILHA: '+a.track.toUpperCase());line('TENTATIVA: '+a.id,10);line('NOTA_TENTATIVA: '+st.grade.toFixed(1));line('MELHOR_NOTA: '+best.toFixed(1)+(r?' (registrada no momento do envio)':' (local)'));line('RECIBO: '+(r?r.receipt:'SEM_REGISTRO'),10);line('ACERTOS: '+st.grade*2+'/20');y-=8;line('Desempenho por missão',13,bold,green);BANK.missions.forEach((m,i)=>line((i+1)+'. '+m+': '+fmt(st.parts[i])+' / 2'));y-=8;line('Respostas confirmadas nesta tentativa',13,bold,green);BANK.tracks[a.track].questions.forEach((q,i)=>line(q.id+' | '+a.answers[i]+' | '+(a.answers[i]===q.correct?'0.5':'0.0'),10));line('A nota da primeira resposta de cada questão compõe a tentativa. A maior tentativa concluída prevalece.');doc.setTitle('PPI I - Avaliação integradora - '+mat);const bytes=await doc.save(),url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),link=document.createElement('a');link.href=url;link.download='PPI-FINAL-'+mat+'-'+a.track+'-'+a.id.slice(0,8)+'.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ line('IFMA - Campus Itapecuru-Mirim',13,bold,green);line('PPI I | Avaliação integradora',20,bold,green);line('COMPROVANTE '+(r?'REGISTRADO':'LOCAL - NÃO ENVIADO'),12,bold);line('FORMATO_PDF: PPI-FINAL-PDF-2');line('VERSAO: '+BANK.version);line('TOTAL_INTEGRANTES: '+mats.length);mats.forEach(m=>line('MATRICULA: '+m));line('TRILHA: '+a.track.toUpperCase());line('TENTATIVA: '+a.id,10);line('NOTA_TENTATIVA: '+st.grade.toFixed(1));if(best!==null)line('MELHOR_NOTA: '+best.toFixed(1)+(r?' (registrada no momento do envio)':' (local)'));else line('A nota desta tentativa vale para todos os integrantes. A maior nota é mantida por matrícula.');line('RECIBO: '+(r?r.receipt:'SEM_REGISTRO'),10);line('ACERTOS: '+st.grade*2+'/20');y-=8;line('Desempenho por missão',13,bold,green);BANK.missions.forEach((m,i)=>line((i+1)+'. '+m+': '+fmt(st.parts[i])+' / 2'));y-=8;line('Respostas confirmadas nesta tentativa',13,bold,green);BANK.tracks[a.track].questions.forEach((q,i)=>line(q.id+' | '+a.answers[i]+' | '+(a.answers[i]===q.correct?'0.5':'0.0'),10));line('A nota da primeira resposta de cada questão compõe a tentativa. A maior tentativa concluída prevalece.');doc.setTitle('PPI I - Avaliação integradora - '+countLabel(mats.length));const bytes=await doc.save(),url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),link=document.createElement('a');link.href=url;link.download='PPI-FINAL-'+(mats.length===1?mat:'GRUPO-'+mats.length)+'-'+a.track+'-'+a.id.slice(0,8)+'.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }catch(e){$('attemptReceipt').textContent=e.message;$('attemptReceipt').className='status err';return;}finally{busy=false;$('send').disabled=!!a.receipt;$('pdf').disabled=false;$('print').disabled=false;$('homeFromFinish').disabled=false;}}
-$('mat').addEventListener('input',()=>{serverMat=null;serverBest=null;bestCard()});$('confirm').addEventListener('input',()=>{serverMat=null;serverBest=null;bestCard()});$('code').addEventListener('input',()=>{serverMat=null;serverBest=null;bestCard()});$('login').onclick=signIn;document.querySelectorAll('[data-track]').forEach(b=>b.onclick=()=>start(b.dataset.track));$('choices').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||b.disabled)return;selected=b.dataset.id;$('choices').querySelectorAll('[data-id]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.id===selected)));$('check').disabled=false};$('check').onclick=()=>{const a=active(),i=a?.answers.length;if(!a||i>=20||!selected||a.feedback)return;const q=BANK.tracks[a.track].questions[i];if(!q.options.some(o=>o.id===selected))return;a.answers.push(selected);a.feedback=true;selected='';save();render();$('feedback').scrollIntoView({block:'nearest'});};$('next').onclick=()=>{const a=active();if(!a||!a.feedback)return;a.feedback=false;delete a.reviewIndex;save();render();(a.answers.length===20?$('finish'):$('qPrompt')).focus()};$('back').onclick=goHome;$('homeFromFinish').onclick=goHome;$('send').onclick=send;$('pdf').onclick=pdf;$('print').onclick=()=>window.print();
-$('mode').textContent=online?'Modo conectado · Google Planilhas':'Modo local · PDF sem registro no Google';$('codeField').hidden=!online;$('login').hidden=!online;$('portal').href=online?'https://thalesvalente.github.io/teaching-interdisciplinary-project/':'../../';$('status').textContent=online?'Informe sua matrícula e seu código individual.':'A versão local permite praticar e baixar comprovantes, mas não envia notas. O professor utiliza a versão conectada para registro.';
-if(s.active?.mat){$('mat').value=s.active.mat;$('confirm').value=s.active.mat;const a=active();if(!a||!BANK.tracks[a.track]||!Array.isArray(a.answers)||!Array.isArray(a.order))s.active=null;
-// Always request credentials again after reload in connected mode; no token stored.
-if(online)s.active=null;}
+$('editTeam').onclick=openTeam;$('addMember').onclick=()=>{const c=addMember();c?.querySelector('input').focus();};$('confirmTeam').onclick=confirmTeam;$('closeTeam').onclick=()=>{if(!busy)$('teamDialog').close();};$('teamDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});document.querySelectorAll('[data-track]').forEach(b=>b.onclick=()=>start(b.dataset.track));$('choices').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||b.disabled)return;selected=b.dataset.id;$('choices').querySelectorAll('[data-id]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.id===selected)));$('check').disabled=false};$('check').onclick=()=>{const a=active(),i=a?.answers.length;if(!a||i>=20||!selected||a.feedback)return;const q=BANK.tracks[a.track].questions[i];if(!q.options.some(o=>o.id===selected))return;a.answers.push(selected);a.feedback=true;selected='';save();render();$('feedback').scrollIntoView({block:'nearest'});};$('next').onclick=()=>{const a=active();if(!a||!a.feedback)return;a.feedback=false;delete a.reviewIndex;save();render();(a.answers.length===20?$('finish'):$('qPrompt')).focus()};$('back').onclick=goHome;$('homeFromFinish').onclick=goHome;$('send').onclick=send;$('pdf').onclick=pdf;$('print').onclick=()=>window.print();
+$('mode').textContent=online?'Modo conectado · Google Planilhas':'Modo local · PDF sem registro no Google';$('portal').href=online?'https://thalesvalente.github.io/teaching-interdisciplinary-project/':'../../';
+if(online)setStatus('Cadastre ou reconfirme todos os integrantes e seus códigos individuais.');else setStatus(team.length?'Cadastro restaurado deste navegador. Confiram a formação antes de iniciar.':'Cadastrem os integrantes para iniciar. O comprovante PDF é local e não envia notas automaticamente.','warn');
 save();render();
 })();

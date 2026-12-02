@@ -7,3 +7,11 @@
 - Extrator de PDFs de teste: três tentativas com 6,0, 8,5 e 2,0; uma matrícula, 8,5, zero pendências. Não verifica autenticidade de PDFs locais.
 - Google Planilhas: as três novas abas e cabeçalhos verificados em produção e QA; todas sem linhas de notas. Estrutura/metadados das abas anteriores preservados. Sem escrita de dados de estudantes.
 - Apps Script real: NÃO IMPLANTADO. O acesso ao editor redirecionou para a documentação pública. Testes backend são mocks. Modo local está separado e não promete recebimento.
+
+## Revisão v1.1 — realização coletiva
+
+- Modal de cadastro: 1–30 matrículas distintas, confirmação, remoção/adicionais, nova formação apenas antes de começar; a composição é imutável por tentativa.
+- Chrome: uma equipe fictícia de três integrantes, rejeição de matrícula duplicada, 20 respostas, resultado 7,0, download efetivo de PDF, retorno a formação individual e nota 7,0 atribuída ao integrante. Cinco viewports (320, 390, 740, 768, 1280 px) com três integrantes, sem overflow horizontal do modal ou documento.
+- Testes do backend em mock: tentativa coletiva 7,0 preserva nota prévia 8,5 do primeiro integrante e eleva a nota do segundo a 7,0; reenvio idempotente, composição alterada rejeitada, credenciais/duplicatas recusadas sem gravação; nova tentativa 9,5 atualiza as duas matrículas. O resultado coletivo não expõe notas individuais anteriores.
+- Extrator: três PDFs (um legado individual e dois de equipes), uma cópia duplicada, 3 matrículas e melhores notas 8,0, 7,0 e 7,0; zero pendências.
+- Não alteramos as abas da planilha. A versão do banco continua PPI-FINAL-1.0. Backend integrado v1.1 ainda não implantado; a publicação HTML funciona em modo local.

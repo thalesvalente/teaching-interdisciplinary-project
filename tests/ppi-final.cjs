@@ -14,7 +14,19 @@ const same=ctx.registrarFinal(mk(3,'eda',4));assert.equal(same.receipt,a.receipt
 assert.throws(()=>ctx.registrarFinal(mk(3,'eda',5)),/reutilizado/);assert.throws(()=>ctx.registrarFinal(mk(4,'eda',20,'00000000.ITA0001','0'.repeat(20))),/inválido/);
 const b=ctx.registrarFinal(mk(4,'memorias',0,'00000000.ITA0002','123456789ABCDEF01234'));assert.equal(b.best,0);assert.equal(b.attempts,1);assert.equal(rows.PPI_FINAL_MELHORES.length,3);
 assert.equal(ctx.consultarFinal('00000000.ITA0001','0123456789ABCDEF0123').best,8.5);
+// Group: each enrolled member gets only this attempt's grade; older best remains individual.
+const members=[{matricula:'00000000.ITA0001',codigo:'0123456789ABCDEF0123'},{matricula:'00000000.ITA0002',codigo:'123456789ABCDEF01234'}];
+const teamReq={...mk(10,'eda',14),members};
+let group=ctx.registrarFinal(teamReq);assert.equal(group.grade,7);assert.deepEqual(clone(group.members),members.map(x=>x.matricula));assert.equal(group.best,undefined);
+assert.equal(ctx.consultarFinal(members[0].matricula,members[0].codigo).best,8.5);
+assert.equal(ctx.consultarFinal(members[1].matricula,members[1].codigo).best,7);
+let n=rows.PPI_FINAL_TENTATIVAS.length;assert.equal(ctx.registrarFinal({...teamReq,members:members.slice().reverse()}).receipt,group.receipt);assert.equal(rows.PPI_FINAL_TENTATIVAS.length,n);
+assert.throws(()=>ctx.registrarFinal({...teamReq,members:[members[0]]}),/integrantes diferentes/);assert.equal(rows.PPI_FINAL_TENTATIVAS.length,n);
+assert.throws(()=>ctx.registrarFinal({...mk(11,'memorias',18),members:[members[0],members[0]]}),/duplicada/);assert.equal(rows.PPI_FINAL_TENTATIVAS.length,n);
+assert.throws(()=>ctx.registrarFinal({...mk(12,'memorias',18),members:[members[0],{...members[1],codigo:'A'.repeat(20)}]}),/inválido/);assert.equal(rows.PPI_FINAL_TENTATIVAS.length,n);
+assert.equal(ctx.consultarFinalEquipe(members).summary,null);
+const group2=ctx.registrarFinal({...mk(13,'memorias',19),members});assert.equal(group2.grade,9.5);assert.equal(ctx.consultarFinal(members[0].matricula,members[0].codigo).best,9.5);assert.equal(ctx.consultarFinal(members[1].matricula,members[1].codigo).best,9.5);
 enabled='false';assert.throws(()=>ctx.registrarFinal(mk(5,'eda',20)),/habilitado/);assert.throws(()=>ctx.consultarFinal('00000000.ITA0001','0123456789ABCDEF0123'),/habilitado/);assert.equal(locks,0);
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');const also=JSON.parse(html.match(/id="bank">([\s\S]*?)<\/script>/)[1]);assert.deepEqual(also,bank);
 assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'appscript/Index.html'),'utf8').match(/id="bank">([\s\S]*?)<\/script>/)[1]),bank);
-console.log('PASS: 40 questões, 5 missões/trilha, 0–10, maior nota intertrilha, repetição, idempotência, isolamento de matrículas, recusa de credencial e modo desabilitado, bancos idênticos.');
+console.log('PASS: 40 questões, 5 missões/trilha, 0–10, maior nota intertrilha, repetição, idempotência, isolamento de matrículas, grupos, duplicatas, composição fixa, recusa de credencial e modo desabilitado, bancos idênticos.');

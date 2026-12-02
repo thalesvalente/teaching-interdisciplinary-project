@@ -16,9 +16,15 @@ def field(text,name,pattern):
     return a[0]
 def read_pdf(data,name):
     text='\n'.join(p.extract_text() or '' for p in PdfReader(io.BytesIO(data)).pages)
-    field(text,'FORMATO_PDF','PPI-FINAL-PDF-1')
+    formato=field(text,'FORMATO_PDF',r'PPI-FINAL-PDF-[12]')
     field(text,'VERSAO',re.escape(BANK['version']))
-    mat=field(text,'MATRICULA',MAT);track=field(text,'TRILHA','EDA|MEMORIAS').lower();attempt=field(text,'TENTATIVA',UUID)
+    if formato.endswith('-1'):
+        mats=(field(text,'MATRICULA',MAT),)
+    else:
+        total=int(field(text,'TOTAL_INTEGRANTES',r'[1-9][0-9]?'))
+        mats=tuple(sorted(re.findall(r'^\s*MATRICULA:\s*('+MAT+r')\s*$',text,re.M)))
+        if not 1<=total<=30 or len(mats)!=total or len(set(mats))!=total:raise ValueError('Lista de integrantes inválida ou duplicada.')
+    track=field(text,'TRILHA','EDA|MEMORIAS').lower();attempt=field(text,'TENTATIVA',UUID)
     declared=float(field(text,'NOTA_TENTATIVA',r'(?:[0-9]|10)\.[05]'))
     receipt=field(text,'RECIBO',r'SEM_REGISTRO|PF-[0-9A-F]{32}')
     answers=re.findall(r'^\s*([A-Z]+-[0-9]{2})\s*\|\s*(O[123])\s*\|\s*(0\.[05])\s*$',text,re.M)
@@ -30,7 +36,7 @@ def read_pdf(data,name):
         if p!=expected:raise ValueError('Pontos inconsistentes em '+q['id'])
         score+=expected
     if score!=declared or not 0<=score<=10:raise ValueError('Nota declarada diverge do gabarito.')
-    return dict(matricula=mat,trilha=track,tentativa=attempt,nota=score,recibo=receipt,arquivo=name,respostas=tuple(d[q['id']][0] for q in qs))
+    return dict(matriculas=mats,trilha=track,tentativa=attempt,nota=score,recibo=receipt,arquivo=name,respostas=tuple(d[q['id']][0] for q in qs))
 def inputs(path):
     if path.is_dir():
         for p in sorted(path.rglob('*.pdf')):yield str(p),p.read_bytes()
@@ -42,10 +48,11 @@ def inputs(path):
 def consolidate(records):
     grouped={}
     for r in records:
-        m=r['matricula']; by=grouped.setdefault(m,{'eda':None,'memorias':None,'best':None,'attempts':0})
-        by['attempts']+=1;t=r['trilha']
-        by[t]=r['nota'] if by[t] is None else max(by[t],r['nota'])
-        if by['best'] is None or r['nota']>by['best']['nota']:by['best']=r
+        for m in r['matriculas']:
+            by=grouped.setdefault(m,{'eda':None,'memorias':None,'best':None,'attempts':0})
+            by['attempts']+=1;t=r['trilha']
+            by[t]=r['nota'] if by[t] is None else max(by[t],r['nota'])
+            if by['best'] is None or r['nota']>by['best']['nota']:by['best']=r
     return grouped
 def main():
     p=argparse.ArgumentParser();p.add_argument('origem',type=Path);p.add_argument('--saida',type=Path,default=Path('melhores.csv'));args=p.parse_args()
@@ -53,9 +60,9 @@ def main():
     for name,data in inputs(args.origem):
         try:
             r=read_pdf(data,name);key=r['tentativa']
-            if key in records and any(records[key][f]!=r[f] for f in ('matricula','trilha','nota','respostas','recibo')):
+            if key in records and any(records[key][f]!=r[f] for f in ('matriculas','trilha','nota','respostas','recibo')):
                 # Registered copy and local copy may legitimately share the same attempt.
-                old=records[key];same=all(old[f]==r[f] for f in ('matricula','trilha','nota','respostas'))
+                old=records[key];same=all(old[f]==r[f] for f in ('matriculas','trilha','nota','respostas'))
                 if same and 'SEM_REGISTRO' in (old['recibo'],r['recibo']):
                     if r['recibo']!='SEM_REGISTRO':records[key]=r
                 else:conflicts.add(key);errors.append((name,'ID de tentativa com registros conflitantes'))

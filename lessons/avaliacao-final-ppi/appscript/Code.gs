@@ -1,4 +1,4 @@
-/** PPI Final v1.0 — Google Apps Script. No secrets or personal data in source. */
+/** PPI Final v1.1 — Google Apps Script, individual ou grupo. No secrets or personal data in source. */
 const FINAL_HEADERS = Object.freeze({
   PPI_FINAL_ACESSOS:['MATRICULA','CODIGO_INDIVIDUAL'],
   PPI_FINAL_TENTATIVAS:['MATRICULA','TENTATIVA_ID','TRILHA','VERSAO','ACERTOS','NOTA','M1','M2','M3','M4','M5','RESPOSTAS_JSON','RECEBIDO_EM','RECIBO'],
@@ -76,32 +76,48 @@ function consultarFinal(matricula,codigo){
   verifyEnabled_();const ss=spreadsheet_(),m=auth_(ss,matricula,codigo),sh=sheet_(ss,'PPI_FINAL_TENTATIVAS',false);
   return summarize_(rows_(sh,FINAL_HEADERS.PPI_FINAL_TENTATIVAS.length),m);
 }
+const FINAL_MAX_MEMBERS=30;
+function authTeam_(ss,members){
+  if(!Array.isArray(members)||members.length<1||members.length>FINAL_MAX_MEMBERS)throw Error('Informe de 1 a 30 integrantes distintos.');
+  const mats=members.map(x=>{if(!x||typeof x!=='object')throw Error('Integrante inválido.');return auth_(ss,x.matricula,x.codigo);}).sort();
+  if(new Set(mats).size!==mats.length)throw Error('Matrícula duplicada na equipe.');
+  return mats;
+}
+function consultarFinalEquipe(members){
+  verifyEnabled_();
+  const ss=spreadsheet_(),mats=authTeam_(ss,members),sh=sheet_(ss,'PPI_FINAL_TENTATIVAS',false);
+  // Other team members need not see anyone's prior individual grades.
+  return {ok:true,members:mats,summary:mats.length===1?summarize_(rows_(sh,FINAL_HEADERS.PPI_FINAL_TENTATIVAS.length),mats[0]):null};
+}
 function registrarFinal(data){
   verifyEnabled_();
   if(!data||typeof data!=='object'||data.version!==BANCO.version||!FINAL_UUID_RE.test(String(data.id||'')))throw Error('Versão ou tentativa inválida.');
-  const result=score_(data.track,data.answers);
+  const result=score_(data.track,data.answers),json=JSON.stringify(data.answers);
   const lock=LockService.getScriptLock();lock.waitLock(20000);
   try{
-    const ss=spreadsheet_(),m=auth_(ss,data.matricula,data.codigo);
-    const sh=sheet_(ss,'PPI_FINAL_TENTATIVAS',false), summary=sheet_(ss,'PPI_FINAL_MELHORES',false);
+    const ss=spreadsheet_(),mats=authTeam_(ss,data.members===undefined?[{matricula:data.matricula,codigo:data.codigo}]:data.members);
+    const sh=sheet_(ss,'PPI_FINAL_TENTATIVAS',false),summary=sheet_(ss,'PPI_FINAL_MELHORES',false);
     const all=rows_(sh,FINAL_HEADERS.PPI_FINAL_TENTATIVAS.length);
-    const old=all.filter(r=>r[1]===data.id);
-    let row;
+    const old=all.filter(r=>r[1]===data.id),existing=rows_(summary,FINAL_HEADERS.PPI_FINAL_MELHORES.length);
+    const destinations=mats.map(m=>{const idx=[];existing.forEach((r,i)=>{if(r[0]===m)idx.push(i+2);});if(idx.length>1)throw Error('Resumo duplicado; informe o professor.');return idx[0]||null;});
+    let group;
     if(old.length){
-      if(old.length!==1||old[0][0]!==m||old[0][2]!==data.track||old[0][3]!==data.version||old[0][11]!==JSON.stringify(data.answers))throw Error('ID de tentativa reutilizado com dados diferentes.');
-      row=old[0];
+      if(JSON.stringify(old.map(r=>r[0]).sort())!==JSON.stringify(mats)||old.some(r=>r[2]!==data.track||r[3]!==data.version||r[11]!==json||Number(r[5])!==result.grade||!r[13]||r[13]!==old[0][13]))throw Error('ID de tentativa reutilizado com dados ou integrantes diferentes.');
+      group=old;
     }else{
-      const receipt='PF-'+Utilities.getUuid().replace(/-/g,'').toUpperCase();
-      row=[m,data.id,data.track,data.version,result.correct,result.grade,...result.parts,JSON.stringify(data.answers),new Date(),receipt];
-      sh.getRange(sh.getLastRow()+1,1,1,row.length).setValues([row]);
-      all.push(row);
+      const receipt='PF-'+Utilities.getUuid().replace(/-/g,'').toUpperCase(),received=new Date();
+      group=mats.map(m=>[m,data.id,data.track,data.version,result.correct,result.grade,...result.parts,json,received,receipt]);
+      // Single write for the complete roster. A retry repairs the summary without adding duplicate attempts.
+      sh.getRange(sh.getLastRow()+1,1,group.length,FINAL_HEADERS.PPI_FINAL_TENTATIVAS.length).setValues(group);
+      all.push(...group);
     }
-    const best=summarize_(all,m),existing=rows_(summary,FINAL_HEADERS.PPI_FINAL_MELHORES.length),idx=[];
-    existing.forEach((r,i)=>{if(r[0]===m)idx.push(i+2);});
-    if(idx.length>1)throw Error('Resumo duplicado; informe o professor. Tentativa preservada.');
-    const dst=idx[0]||summary.getLastRow()+1;
-    summary.getRange(dst,1,1,8).setValues([[m,best.eda===null?'':best.eda,best.memorias===null?'':best.memorias,best.best,best.bestTrack,best.bestAttempt,best.attempts,new Date()]]);
+    let next=summary.getLastRow()+1;
+    const bests=mats.map(m=>summarize_(all,m));
+    mats.forEach((m,i)=>{
+      const b=bests[i],dst=destinations[i]||next++;
+      summary.getRange(dst,1,1,8).setValues([[m,b.eda===null?'':b.eda,b.memorias===null?'':b.memorias,b.best,b.bestTrack,b.bestAttempt,b.attempts,new Date()]]);
+    });
     SpreadsheetApp.flush();
-    return {ok:true,id:data.id,matricula:m,track:data.track,grade:result.grade,parts:result.parts,correct:result.correct,receipt:row[13],received:new Date(row[12]).toISOString(),...best};
+    return {ok:true,id:data.id,members:mats,track:data.track,grade:result.grade,parts:result.parts,correct:result.correct,receipt:group[0][13],received:new Date(group[0][12]).toISOString(),...(mats.length===1?{matricula:mats[0],...bests[0]}:{})};
   }finally{lock.releaseLock();}
 }

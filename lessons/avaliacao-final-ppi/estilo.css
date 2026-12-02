@@ -5,3 +5,26 @@
 .sim-table{border:1px solid var(--line);border-radius:7px;overflow:hidden}.sim-table>div{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:0;align-items:stretch;border-bottom:1px solid var(--line)}.sim-table>div:last-child{border-bottom:0}.sim-table b,.sim-table span{padding:8px;overflow-wrap:anywhere}.sim-table b{border-right:1px solid var(--line)}.sim-table>div:not(.accepted):not(.rejected) b{background:#edf5ef}
 .uml-edge.triangle i{left:0;right:auto;transform:translateY(-50%) rotate(180deg)}
 @media(max-width:580px){.uml-edge.triangle i{top:0;bottom:auto;left:50%;right:auto;transform:translateX(-50%) rotate(-90deg)}}
+
+/* Cadastro flexível, com foco e leitura em telefone. */
+.team-chip{display:inline-block;background:var(--pale);color:var(--green);border:1px solid var(--line);border-radius:20px;padding:6px 10px;font-size:.85rem;font-weight:750;white-space:nowrap}
+.team-list{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;min-width:0}
+.team-person{padding:7px 11px;border:1px solid var(--line);background:#edf5ef;border-radius:8px;font-weight:650;overflow-wrap:anywhere;font-size:.94rem}
+.team-strip{background:#edf5ef;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:13px;color:var(--deep);font-size:.88rem;overflow-wrap:anywhere}
+.group-summary{font-size:.92rem;padding:12px 16px}
+.group-summary p{margin:3px 0 0}
+#teamDialog{width:min(740px,calc(100% - 24px));max-height:calc(100dvh - 28px);padding:0;border:1px solid #9cbba7;border-radius:14px;color:var(--ink);background:white;overflow:auto}
+#teamDialog::backdrop{background:#102b21b8}
+.dialog-head{position:sticky;top:0;background:white;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.dialog-head h2{margin:0;font-size:1.35rem;line-height:1.2}
+.dialog-body{padding:16px}
+.dialog-body>p{margin-top:0}
+.member-card{border:1px solid var(--line);background:#f2f7f3;border-radius:9px;padding:12px;margin:10px 0}
+.member-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px}
+.member-head strong{color:var(--green)}
+.member-head button{min-height:42px;padding:7px 10px}
+.member-card .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.member-card .code-field{grid-column:1/-1}
+.member-card input{background:white}
+@media(max-width:580px){.dialog-head,.dialog-body{padding:12px}.member-card .fields{grid-template-columns:1fr}.dialog-head h2{font-size:1.15rem}.dialog-head button{min-height:42px}.team-list{gap:5px}}
+@media print{#teamDialog,#groupSummary{display:none!important}}
