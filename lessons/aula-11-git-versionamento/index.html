@@ -6,13 +6,13 @@
 <meta name="color-scheme" content="light">
 <meta name="description" content="Aula 11 de PPI I: aprenda Git e versionamento com diagramas dinâmicos, comandos fictícios e feedback formativo.">
 <title>Aula 11 · Git e versionamento de código · PPI I</title>
-<link rel="stylesheet" href="estilo.css?v=1.0.0">
+<link rel="stylesheet" href="estilo.css?v=1.1.0">
 <script defer src="../aula-10-diagrama-de-classes/pdf-lib.min.js"></script>
-<script defer src="engine.js?v=1.0.0"></script>
-<script defer src="content.js?v=1.0.0"></script>
-<script defer src="progress.js?v=1.0.0"></script>
-<script defer src="pdf-report.js?v=1.0.0"></script>
-<script defer src="app.js?v=1.0.0"></script>
+<script defer src="engine.js?v=1.1.0"></script>
+<script defer src="content.js?v=1.1.0"></script>
+<script defer src="progress.js?v=1.1.0"></script>
+<script defer src="pdf-report.js?v=1.1.0"></script>
+<script defer src="app.js?v=1.1.0"></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Pular para o conteúdo</a>
@@ -64,9 +64,10 @@
  </section>
  <div id="announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 </main>
+<dialog id="inspectionDialog" aria-labelledby="inspectDialogTitle"><header class="inspect-dialog-head"><h2 id="inspectDialogTitle">Explorar o repositório</h2><button type="button" id="closeInspection" data-close="inspectionDialog" class="secondary" autofocus>Voltar à aula</button></header><div class="inspection-layout"><div id="inspectHistory"></div><div id="inspectDetail" tabindex="0" aria-label="Detalhes da versão e comparação"></div></div></dialog>
 <dialog id="glossaryDialog" aria-labelledby="glossaryTitle"><div class="dialog-inner"><header class="dialog-head"><div><p class="eyebrow">CONSULTA</p><h2 id="glossaryTitle">Glossário Git</h2></div><button type="button" data-close="glossaryDialog" class="quiet">Fechar</button></header><dl id="glossaryList" class="glossary-list"></dl></div></dialog>
 <dialog id="resetDialog" aria-labelledby="resetTitle"><div class="dialog-inner small-dialog"><header class="dialog-head"><h2 id="resetTitle">Começar um novo percurso?</h2><button type="button" data-close="resetDialog" class="quiet">Fechar</button></header><p>Isso apaga apenas o progresso formativo deste modo neste navegador. Os outros materiais e arquivos não serão alterados.</p><p>Para experimentar outra vez sem perder o resultado inicial, use “Repetir simulação” ou “Revisar previsão” na etapa.</p><div class="button-row"><button type="button" data-close="resetDialog" class="secondary">Cancelar</button><button type="button" id="confirmReset" class="danger-button">Reiniciar este percurso</button></div></div></dialog>
 <dialog id="pdfDialog" aria-labelledby="pdfTitle"><div class="dialog-inner"><header class="dialog-head"><div><p class="eyebrow">COMPROVANTE FORMATIVO · A4</p><h2 id="pdfTitle">Gerar comprovante PDF</h2></div><button type="button" data-close="pdfDialog" class="quiet">Fechar</button></header><p>Escolha se deseja identificar os participantes. O documento é gerado no dispositivo, não é enviado automaticamente e não comprova execução do Git real.</p><fieldset class="choice-list id-options"><legend>Identificação opcional</legend><label class="radio-option"><input type="radio" name="idMode" value="anon" checked><span>Sem identificação (anônimo)</span></label><label class="radio-option"><input type="radio" name="idMode" value="identified"><span>Identificar integrantes</span></label></fieldset><div id="membersPanel" hidden><p class="small muted">Apenas use os dados se a entrega for solicitada pelo professor. Os nomes e matrículas não são armazenados no progresso.</p><div id="memberRows"></div><button type="button" id="addMember" class="secondary"><span data-icon="plus"></span> Adicionar integrante</button></div><p id="pdfError" role="alert" class="error-msg" hidden></p><div class="button-row"><button type="button" data-close="pdfDialog" class="secondary">Cancelar</button><button type="button" id="buildPdf" class="primary"><span data-icon="download"></span> Baixar comprovante</button></div></div></dialog>
-<footer class="footer"><div class="wrap"><b>IFMA · Prática Profissional Integrada I · Aula 11</b><span>Laboratório fictício, sem integração real · v1.0.0</span><a href="pedagogia.html" target="_blank" rel="noopener">Fundamentação pedagógica e referências</a></div></footer>
+<footer class="footer"><div class="wrap"><b>IFMA · Prática Profissional Integrada I · Aula 11</b><span>Laboratório fictício, sem integração real · v1.1.0</span><a href="pedagogia.html" target="_blank" rel="noopener">Fundamentação pedagógica e referências</a></div></footer>
 </body>
 </html>

@@ -5,7 +5,7 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(E){
 'use strict';
 const F=E.FS,R=E.README;
-const VERSION='1.0.0',TITLE='Git e versionamento de código';
+const VERSION='1.1.0',TITLE='Git e versionamento de código';
 const REFS=[
  {id:'wagner',short:'Wagner e Thurner (2025)',citation:'WAGNER, G.; THURNER, L. Teaching Tip: Rethinking How We Teach Git: Pedagogical Recommendations and Practical Strategies for the Information Systems Curriculum. Journal of Information Systems Education, v. 36, n. 1, p. 1–12, 2025.',url:'https://doi.org/10.62273/BTKM5634',kind:'Recomendações didáticas específicas de Git, para ensino superior.',use:'Priorizar conceitos, referências, histórico e colaboração sobre configurações e listas de comandos. A sequência é adaptada ao ensino médio técnico.'},
  {id:'kearney',short:'Kearney (2004)',citation:'KEARNEY, M. Classroom use of multimedia-supported predict-observe-explain tasks in a social constructivist learning environment. Research in Science Education, v. 34, n. 4, p. 427–453, 2004.',url:'https://doi.org/10.1007/s11165-004-8795-y',kind:'Estudo qualitativo com duas turmas do ensino médio em Ciências.',use:'Previsão antes da observação, discussão em pares e explicação depois de experimentar; não prova efeito específico no ensino de Git.'},
@@ -76,13 +76,13 @@ let h=E.world(project,'Histórico de consulta — exemplo independente',baseFile
 E.localFromRemote(h);
 h=go(h,{type:'edit',files:{[F]:mapFile}});h=go(h,{type:'add',files:[F]});h=go(h,{type:'commit',meta:meta('C2','be28a41','Adiciona mapa')});
 h=go(h,{type:'edit',files:{[F]:E.changeTitle(mapFile,'Mapa de Memórias — título errado')}});h=go(h,{type:'add',files:[F]});h=go(h,{type:'commit',meta:meta('C3','c93f015','Altera título incorretamente','Pedro (fictício)')});
-question('historico',1,'Cada commit registra uma versão','Um commit registra um estado dos arquivos e aponta para seu(s) pai(s). main é uma referência para o commit mais recente dessa branch. Clique nos círculos C1, C2 e C3 para inspecionar os arquivos; a seleção é só para consulta.',h,{
+question('historico',1,'Cada commit registra uma versão','Um commit registra um estado dos arquivos e aponta para seu(s) pai(s). main é uma referência para o commit mais recente dessa branch. Clique nos círculos C1, C2 e C3 e observe a versão apresentada junto ao diagrama. A seleção é apenas para consulta.',h,{
  id:'Q1',prompt:'Qual commit contém o mapa e ainda não possui o título incorreto?',correct:'b',options:[
  {id:'a',label:'C1 — Cria página inicial.',feedback:'C1 contém a página inicial, mas ainda não contém a seção do mapa.',snapshot:'C1'},
  {id:'b',label:'C2 — Adiciona mapa.',feedback:'C2 possui a seção do mapa e mantém o título correto.',snapshot:'C2'},
  {id:'c',label:'C3 — Altera título incorretamente.',feedback:'C3 conserva o mapa, mas inclui a alteração errada no título.',snapshot:'C3'}
  ],explain:'Ver um snapshot anterior não volta a branch no tempo. Compare C2 com C3 para identificar a linha removida/adicionada, sem alterar HEAD.',oa:['OA11.1']
-},UI('Consultar C2 (referência)',{type:'inspect',source:'local',id:'C2'},'Inspecionar sem trocar a branch.'),{layout:'history',initialInspector:{kind:'commit',source:'local',id:'C3',file:F,compare:'C2'},hint:'Para comparar, escolha o commit e o arquivo no painel de inspeção. O histórico é um exemplo separado da próxima missão.'});
+},UI('Consultar C2 (referência)',{type:'inspect',source:'local',id:'C2'},'Inspecionar sem trocar a branch.'),{layout:'history',initialInspector:{kind:'commit',source:'local',id:'C3',file:F,compare:'C2'},hint:'Veja o título e a seção do mapa em cada versão. Use “Código e comparação” para investigar as linhas alteradas. Este histórico é um exemplo separado da próxima missão.'});
 /* M2: o cenário principal começa com C1 no remoto e sem repositório local. */
 let s=E.world(project,'Cenário principal — desenvolvimento colaborativo',baseFiles,meta('C1','b274e19','Cria página inicial','Equipe PPI (fictícia)'));
 s=actions('clonar',2,'Onde está o projeto?','Git registra versões no repositório local. GitHub hospeda o repositório remoto. O clone cria uma cópia dos objetos e do histórico no computador, define a branch local e configura o remoto origin (apelido usado no computador).',s,[

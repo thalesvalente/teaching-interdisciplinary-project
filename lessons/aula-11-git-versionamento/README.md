@@ -1,6 +1,6 @@
 # Aula 11 — Git e versionamento de código
 
-IFMA · Campus Itapecuru-Mirim · PPI I. Laboratório Vivo v1.0.0.
+IFMA · Campus Itapecuru-Mirim · PPI I. Laboratório Vivo v1.1.0.
 
 - [Aula interativa](index.html): 50 min, seis missões, abertura diagnóstica, duas questões de transferência no fechamento (dez questões formativas ao todo).
 - [Modo professor](index.html?modo=docente): acesso direto às etapas, cronômetro indicativo, previsão e revelação; sem registrar desempenho discente.

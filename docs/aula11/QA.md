@@ -32,3 +32,15 @@ Data: 03/12/2026. Escopo: nova aula, materiais de apoio e entrada no portal. Sem
 | Dados reais, Apps Script, nota oficial | Fora de escopo; não utilizados |
 
 A validação é técnica e pedagógica de projeto, não pesquisa empírica. Conteúdo, identidade visual e feedback seguem o planejamento aprovado. Nenhuma mudança nas permissões do portal, planilhas ou fontes de dados.
+
+## Revisão v1.1.0 — foco visual e estabilidade de navegação (03/12/2026)
+
+Motivação: na v1.0, o clique em um commit reconstruía a etapa e rolava até o painel de código, afastando o gráfico e a questão. A revisão mantém os objetivos, operações, perguntas, respostas, pontuação, identificação, guias e precedência do progresso.
+
+- Q1: diagrama e questão lado a lado no desktop; em retrato, cabeçalho compacto fixado durante a leitura/resposta, com o mesmo grafo, título e presença/ausência da seção de mapa. A representação deriva do snapshot, não executa HTML. Código e comparação ficam sob demanda.
+- Inspeção em todas as missões: seleção atualiza somente o resumo contextual e os estados aria-pressed; não move o foco para outra região. Diálogo de detalhes mantém o grafo clicável visível e rola apenas os detalhes. Fechar devolve o foco ao acionador e a posição da página. Arquivos, PR, consultas diff e conflitos usam a mesma inspeção; diffs guiados mantêm as próprias linhas alteradas visíveis no mapa visual.
+- Gráficos longos têm rolagem horizontal interna explícita (sem rolagem horizontal da página); a criação de um commit e a abertura de sua inspeção revelam o novo nó dentro do gráfico.
+- QA Chrome em 320×740, 390×844, 740×360, 768×900 e 1280×720: sequência C1/C2/C3 com diferença de 0 CSS px no scrollY e posição do grafo após clique no estado inicial; HEAD permaneceu C3. Clique direto no grafo fixo em 320×740 preservou scrollY e alternativa já marcada. As três páginas registradas e a presença/ausência do mapa foram conferidas. Feedback após erro ficou legível junto ao grafo em todos os tamanhos. Nenhum overflow horizontal da página nos estados ensaiados.
+- Nas cinco resoluções, diálogo C2/C3, seleção de base C1, contenção do grafo e do painel de detalhes, rolagem interna funcional; diff --staged conferido com linha adicionada; etapa de colaboração completa, C7 exclusivamente remoto, visível no gráfico interno após criação e ao abrir inspeção (incluindo 320 e 390).
+- Percurso real na interface como estudante: 21/21 etapas, 26 ações guiadas, 10/10 questões respondidas, resultado 3/10 ao escolher a primeira alternativa em todas, botão PDF disponível.
+- Regressão: 19 grupos de testes de aplicação e 12 verificações com Git real temporário PASS, geração dos PDFs sintéticos 0/3/30 integrantes e pacote offline com CRC PASS. Versão do conteúdo/recursos 1.1.0; chave do progresso mantida. Não foi realizado novo piloto com alunos.

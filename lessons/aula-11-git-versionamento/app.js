@@ -160,15 +160,27 @@ function graphPlot(s,source,ids,prev,orientation){
   const c=s.commits[id],pt=points[id],selected=active?.id===id&&active?.source===source,cl='commit-node'+(c.lane?' feature':'')+(prev&&!old.has(id)?' new-node':'');
   return '<button type="button" class="'+cl+'" data-commit="'+esc(id)+'" data-source="'+source+'" aria-pressed="'+String(selected)+'" aria-label="'+esc('Inspecionar '+id+' no '+(source==='local'?'Git local':'GitHub fictício')+': '+c.message+'; '+(c.parents.length?'pai(s) '+c.parents.join(', '):'primeiro commit'))+'" title="'+esc(id+' · '+c.message)+'" style="--x:'+pt.x+'%;--y:'+pt.y+'%">'+esc(id)+'</button>'+(isVertical?'<span class="graph-msg" style="--y:'+pt.y+'%;--label-left:'+(lanes===1?30:47)+'%" aria-hidden="true">'+esc(c.message)+'</span>':'');
  }).join('');
- return '<div class="graph-plot graph-'+orientation+'" style="--graph-height:'+h+'px;--vertical-height:'+h+'px"><svg class="graph-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">'+edges+'</svg>'+buttons+'</div>';
+ return '<div class="graph-plot graph-'+orientation+'" style="--graph-height:'+h+'px;--vertical-height:'+h+'px;--plot-min:'+Math.max(120,N*58)+'px"><svg class="graph-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">'+edges+'</svg>'+buttons+'</div>';
 }
-function renderGraph(s,source,prev){
+function graphVisual(s,source,prev){
+ const ids=s.order.filter(id=>known(s,source).includes(id));
+ return '<div class="graph '+(ids.length<=2?'graph-small':'')+'" data-count="'+ids.length+'" aria-label="História: linhas ligam cada pai ao commit descendente."><div class="graph-scroll" data-graph-scroll="'+source+'" aria-label="Histórico de commits; percorra horizontalmente se necessário">'+graphPlot(s,source,ids,prev,'horizontal')+'</div><p class="graph-lane-label">Mais antigo → mais recente · toque ou clique nos commits<span class="pan-hint"> · deslize o histórico se necessário</span></p></div>';
+}
+function quickCommit(s,source,historyOnly=false){
+ const i=view.inspectOpen&&view.inspector?.kind==='commit'&&view.inspector.source===source?view.inspector:null;
+ if(!i||!known(s,source).includes(i.id))return '<p class="explore-idle">'+icon('eye')+' Selecione um commit para ver sua versão, aqui mesmo.</p>';
+ const c=s.commits[i.id],title=c.tree[E.FS]?.match(/<h1>(.*?)<\/h1>/)?.[1],hasMap=!!c.tree[E.FS]?.includes('id="mapa"'),parent=c.parents[0],files=parent?E.diffTrees(s.commits[parent].tree,c.tree):[],added=files.reduce((n,f)=>n+f.lines.filter(x=>x.kind==='add').length,0),removed=files.reduce((n,f)=>n+f.lines.filter(x=>x.kind==='del').length,0);
+ const preview=title?'<div class="snapshot-preview"><div class="snapshot-caption">'+icon('monitor')+' Representação da página registrada</div><strong class="snapshot-title">'+esc(title)+'</strong><div class="snapshot-map '+(hasMap?'present':'absent')+'">'+icon(hasMap?'check':'info')+' '+(hasMap?'Seção do mapa presente':'Seção do mapa ausente')+'</div></div>':'';
+ if(historyOnly)return '<div class="quick-commit quick-first"><div class="quick-main"><span class="pill blue">'+esc(c.id)+' · selecionado</span><strong>'+esc(c.message)+'</strong></div>'+preview+'</div>';
+ return '<div class="quick-commit"><div class="quick-main"><span class="pill '+(source==='local'?'blue':'green')+'">'+icon('commit')+' '+esc(c.id)+' · selecionado</span><strong>'+esc(c.message)+'</strong></div>'+(historyOnly?preview:'')+'<div class="quick-meta"><span>'+icon('branch')+' '+(c.parents.length?'Pai(s): '+esc(c.parents.join(', ')):'Primeiro commit')+'</span><span>'+esc(c.author)+'</span></div>'+(parent?'<div class="quick-diff">Desde '+esc(parent)+' (primeiro pai): <span class="added">+'+added+'</span> <span class="removed">−'+removed+'</span> <span class="muted">linha(s)</span></div>':'<div class="quick-diff muted">Sem commit anterior.</div>')+'<button type="button" class="secondary quick-open" data-action="open-inspection">'+icon('file')+' Código e comparação</button></div>';
+}
+function renderGraph(s,source,prev,historyOnly=false){
  const ids=s.order.filter(id=>known(s,source).includes(id)),l=source==='local',loc=s.local,branches=l?loc.branches:s.remote.branches,oldRefs=prev?(l?prev.local?.branches:prev.remote.branches):null;
  const refs=Object.entries(branches).map(([b,id])=>pointer(b,id,b==='main'?'':'feature',oldRefs?oldRefs[b]||'ausente':undefined)).join('');
  const head=l?'<p class="head-ref" data-head-ref="'+esc(loc.head)+'">'+icon('branch')+' HEAD → '+esc(loc.head)+' → '+esc(E.tip(s))+'</p>':'';
  const tracking=l&&!s.scope.startsWith('Histórico de consulta')&&Object.keys(loc.tracking).length?'<p class="tracking-caption">Referências de acompanhamento guardadas no computador (última informação do remoto)</p><div class="ref-list">'+Object.entries(loc.tracking).map(([b,id])=>pointer(b,id,'tracking',prev?.local?.tracking?prev.local.tracking[b]||'ausente':undefined)).join('')+'</div>':'';
  return '<section class="repo-history" data-history="'+source+'" aria-label="'+(l?'Histórico de commits local':'Histórico de commits remoto')+'"><div class="history-head"><h4>'+icon('commit')+' '+(l?'Histórico Git local':'Histórico GitHub')+'</h4><p class="small">'+ids.length+' '+(ids.length===1?'commit disponível':'commits disponíveis')+'</p></div>'+
- '<div class="graph '+(ids.length<=2?'graph-small':'')+'" data-count="'+ids.length+'" aria-label="História. Nós clicáveis; linhas ligam cada pai ao commit descendente.">'+graphPlot(s,source,ids,prev,'horizontal')+graphPlot(s,source,ids,prev,'vertical')+'<p class="graph-lane-label"><span class="horizontal-caption">Mais antigo → mais recente</span><span class="vertical-caption">Mais antigo em cima ↓ mais recente embaixo</span> · selecione um commit</p></div>'+head+'<div class="ref-list">'+refs+'</div>'+tracking+
+ graphVisual(s,source,prev)+'<div class="quick-slot" data-quick-source="'+source+'">'+quickCommit(s,source,historyOnly)+'</div>'+head+'<div class="ref-list">'+refs+'</div>'+tracking+
  '<p class="hist-tip">Cada círculo é um commit. Inspecionar não altera arquivos nem a branch selecionada.</p></section>';
 }
 function area(s,kind,prev){
@@ -230,10 +242,21 @@ function board(step,f){
  const workHtml=local?'<div class="areas">'+area(s,'work',prev)+area(s,'index',prev)+'</div>':'';
  const workSummary=local?'<div class="file-summary">'+[E.FS,E.README].map(file=>'<button type="button" class="file-summary-item" data-file="'+esc(file)+'" data-area="work"><b>'+esc(file)+'</b><code>'+esc(snippet(E.value(local.working,file),file))+'</code></button>').join('')+'</div>':'';
  const compactAreas=local&&!historical?'<details class="areas-detail" id="areasDetails" '+(view.areasOpen?'open':'')+'><summary>'+icon('folder')+' Arquivos e índice · '+E.status(s).filter(x=>x.dirty||x.conflict).length+' pendente(s) · '+E.status(s).filter(x=>x.staged).length+' preparado(s)</summary>'+workHtml+'</details>'+workSummary:'';
- const graphAndFiles=local?(historical?renderGraph(s,'local',prev):areasFirst?workHtml+renderGraph(s,'local',prev):renderGraph(s,'local',prev)+compactAreas):'';
+ const graphAndFiles=local?(historical?renderGraph(s,'local',prev,true):areasFirst?workHtml+renderGraph(s,'local',prev):renderGraph(s,'local',prev)+compactAreas):'';
  const localRepo='<section class="repo local'+(repoChanged(s,'local',prev)?' changed':'')+'" data-repo="local"><header class="repo-heading">'+icon('monitor')+'<div><h3>Computador · Ana</h3><p>Git local · não é a nuvem</p></div></header><div class="repo-body">'+(!local?'<div class="empty-repo"><div>'+icon('folder')+'<b>Sem cópia local</b><p>O projeto existe somente no remoto. A clonagem vai criar a pasta e o Git local.</p></div></div>':localFlow(f.event)+graphAndFiles+(s.drafts.length&&!historical&&step.mission===3?'<div class="draft-box">'+icon('archive')+' Rascunho do exercício anterior preservado. <button type="button" class="secondary" data-action="draft">Consultar rascunho fictício</button></div>':''))+'</div></section>';
  const remoteRepo='<section class="repo remote'+(repoChanged(s,'remote',prev)?' changed':'')+'" data-repo="remote"><header class="repo-heading">'+icon('cloud')+'<div><h3>GitHub · nuvem fictícia</h3><p>Repositório remoto · outra cópia</p></div></header><div class="repo-body">'+renderGraph(s,'remote',prev)+peerCard(s)+renderPR(s)+'</div></section>';
- return '<section class="board" id="board" aria-labelledby="boardTitle"><div class="board-title"><h3 id="boardTitle" tabindex="-1">Mapa visual do repositório</h3><button type="button" class="quiet" data-action="inspect-default">'+icon('eye')+' '+(view.inspectOpen?'Ir à inspeção':'Ver arquivos e commits')+'</button></div>'+(historical?'':mobileOverview(s))+'<div class="board-grid '+(historical?'history-only':'')+'">'+localRepo+(historical?'':flow(f.event)+remoteRepo)+'</div>'+conflictPanel(s)+renderInspector(step,f)+'</section>';
+ return '<section class="board" id="board" aria-labelledby="boardTitle"><div class="board-title"><h3 id="boardTitle" tabindex="-1">Mapa visual do repositório</h3><button type="button" class="quiet" data-action="inspect-default">'+icon('eye')+' '+'Explorar código'+'</button></div>'+(historical?'':mobileOverview(s))+'<div class="board-grid '+(historical?'history-only':'')+'">'+localRepo+(historical?'':flow(f.event)+remoteRepo)+'</div>'+conflictPanel(s)+operationEvidence(step,f)+'</section>';
+}
+function operationEvidence(step,f){
+ const v=f.event?.view;
+ if(!v||!['diff','conflict','work'].includes(v.kind))return '';
+ const action=v.kind==='diff'?(v.staged?'git diff --staged · HEAD → índice':'git diff · índice → pasta'):'Arquivo de trabalho';
+ const evidence=v.kind==='diff'?diffList(E.repoDiff(f.state,!!v.staged).map(d=>({...d,lines:d.lines.filter(x=>x.kind!=='same')}))):'';
+ return '<section class="operation-evidence" aria-label="Evidência visual da última ação"><h4>'+icon('eye')+' '+esc(action)+'</h4>'+evidence+'<button type="button" class="secondary" data-action="event-detail">'+icon('file')+' Explorar código e diferenças</button></section>';
+}
+function historyStudy(step,f){
+ const s=f.state;
+ return '<section class="history-study" id="board" aria-label="Histórico e questão da etapa"><section class="history-focus local" aria-labelledby="boardTitle"><div class="history-nav"><div class="history-focus-head">'+icon('monitor')+'<div><h3 id="boardTitle" tabindex="-1">Computador · Ana</h3><small>Histórico Git local</small></div><div class="history-ref" data-head-ref="'+esc(s.local.head)+'">'+icon('branch')+' HEAD → '+esc(s.local.head)+' → '+esc(E.tip(s))+'</div></div>'+graphVisual(s,'local',f.previous)+'<div class="quick-slot" data-quick-source="local">'+quickCommit(s,'local',true)+'</div></div><div class="history-code-row"><span>Consultar um commit não muda HEAD.</span><button type="button" class="secondary quick-open" data-action="open-inspection">'+icon('file')+' Código e comparação</button></div></section><aside class="history-question" aria-label="Questão da etapa">'+prediction(step,f)+'</aside></section>';
 }
 function labelSource(source){return source==='remote'?'GitHub fictício':'computador de Ana'}
 function diffMarkup(lines){
@@ -282,7 +305,41 @@ function renderInspector(step,f){
   const d=s.drafts.at(-1);if(!d)return '';
   title='Rascunho do exercício anterior';body='<p>Esta cópia fictícia conserva as edições que ficaram fora do commit '+esc(d.base)+'. O checkpoint limpo não descartou as alterações do exemplo.</p>'+diffList(E.diffTrees(s.commits[d.base].tree,d.working));
  }
- return '<section class="inspector" id="inspector" aria-labelledby="inspectorTitle"><div class="inspector-head"><h3 id="inspectorTitle" tabindex="-1">'+icon('eye')+esc(title)+'</h3><button type="button" class="quiet" data-action="close-inspector">Fechar inspeção</button></div><div class="inspector-body">'+body+'</div></section>';
+ return '<section class="inspector" id="inspector" aria-labelledby="inspectorTitle"><div class="inspector-head"><h3 id="inspectorTitle" tabindex="-1">'+icon('eye')+esc(title)+'</h3></div><div class="inspector-body">'+body+'</div></section>';
+}
+let lastInspectTrigger=null,inspectionPageY=0,lastInspectSource=null;
+function inspectorScope(s){
+ const i=view.inspector;
+ return i?.kind==='commit'?i.source:i?.kind==='prdiff'||!s.local?'remote':'local';
+}
+function updateQuickSlots(){
+ const step=currStep(),s=activeFrame(step).state;if(!s)return;
+ document.querySelectorAll('#board [data-quick-source]').forEach(el=>{const html=quickCommit(s,el.dataset.quickSource,step.layout==='history');if(el.innerHTML!==html)el.innerHTML=html});
+ document.querySelectorAll('[data-commit]').forEach(b=>b.setAttribute('aria-pressed',String(!!(view.inspectOpen&&view.inspector?.kind==='commit'&&view.inspector.source===b.dataset.source&&view.inspector.id===b.dataset.commit))));
+}
+function renderInspectionDialog({keepGraph=false}={}){
+ const step=currStep(),f=activeFrame(step),s=f.state;if(!s)return;
+ const source=inspectorScope(s);
+ const history=$('inspectHistory'),detail=$('inspectDetail'),oldScroll=detail.scrollTop,oldX=history.querySelector('.graph-scroll')?.scrollLeft||0;
+ const ctx=source==='local'?icon('monitor')+' Computador · Ana':icon('cloud')+' GitHub · nuvem fictícia';
+ if(!keepGraph||history.dataset.source!==source){
+   history.dataset.source=source;
+   history.className='inspect-history '+source;
+   const names=step.layout==='history'?s.local.branches:source==='local'?s.local.branches:s.remote.branches;
+   const ref=Object.entries(names).map(([n,id])=>esc(n)+' → <b>'+esc(id)+'</b>').join(' · ');
+   history.innerHTML='<h3>'+ctx+'</h3>'+graphVisual(s,source,null)+'<p class="inspect-ref">'+ref+'</p>'+(step.layout==='history'?'':'<p class="inspect-ref other-ref">'+icon(source==='local'?'cloud':'monitor')+' '+(source==='local'?'Nuvem · main → '+esc(s.remote.branches.main):s.local?'Local · HEAD → '+esc(E.tip(s)):'Computador sem cópia local')+'</p>')+'<p class="inspect-note">Clique nos commits para comparar. Consultar não altera HEAD.</p>';
+   history.querySelector('.graph-scroll').scrollLeft=oldX;
+ }
+ detail.innerHTML=renderInspector(step,f);
+ detail.scrollTop=oldScroll;
+ updateQuickSlots();
+}
+function openInspection(trigger){
+ const d=$('inspectionDialog');
+ if(!view.inspector)return;
+ view.inspectOpen=true;
+ if(!d.open){lastInspectTrigger=trigger||document.activeElement;lastInspectSource=inspectorScope(activeFrame().state);inspectionPageY=window.scrollY;renderInspectionDialog();d.showModal();panNodeIntoView($('inspectHistory').querySelector('[data-commit][aria-pressed="true"]'));$('closeInspection').focus({preventScroll:true});}
+ else renderInspectionDialog({keepGraph:true});
 }
 function observation(step,f){
  if(!f.event)return '<div class="obs neutral" id="observation" tabindex="-1">'+icon('eye')+'<div><strong>Observe o estado inicial</strong><p>'+(step.type==='question'?'Analise os ambientes antes de confirmar a previsão. Nenhuma operação deste desafio foi executada ainda.':'Execute a ação indicada e acompanhe quais arquivos, commits ou referências mudam.')+'</p></div></div>';
@@ -351,11 +408,11 @@ function renderStep(step){
  const p=current(),m=C.missions[step.mission],f=activeFrame(step),steps=C.steps.filter(x=>x.mission===m.id),j=steps.indexOf(step),diag=step.type==='diagnostic';
  const top='<header class="step-heading"><div><div class="mission-context"><span class="pill green">'+icon(m.icon)+' '+(m.id===0?'Abertura':m.id===7?'Síntese':'Missão '+m.id+' · '+m.short)+'</span><span class="pill neutral">'+m.start+'–'+m.end+' min do roteiro</span></div><h1 id="stepTitle" tabindex="-1">'+esc(step.title)+'</h1></div><div class="step-tracker" aria-label="Etapa '+(j+1)+' de '+steps.length+' nesta missão">'+(steps.length>1?steps.map((x,k)=>'<span class="step-dot '+(p.done[x.id]?'done ':'')+(k===j?'current':'')+'" aria-hidden="true"></span>').join(''):'')+'<span>Etapa '+(j+1)+'/'+steps.length+'</span></div></header><p class="step-intro">'+esc(step.lead)+'</p>';
  const diagBoard='<div class="diagnostic-files"><h3>'+icon('folder')+' Pasta da equipe · exemplos fictícios</h3>'+['projeto-final.zip','projeto-final-corrigido.zip','projeto-final-agora-vai.zip','projeto-final-DEFINITIVO.zip'].map(file=>'<div class="fake-file">'+icon('archive')+'<code>'+esc(file)+'</code></div>').join('')+'</div>';
- const questionIntro=!diag&&step.type==='question'&&!f.answered?'<div class="micro-note"><b>Previsão:</b> '+esc(step.question.prompt)+' <a href="#prediction">Responder após observar o diagrama</a>.</div>':'';
+ const questionIntro=!diag&&step.type==='question'&&!f.answered?'<div class="micro-note '+(step.layout==='history'?'history-prompt':'')+'"><b>Previsão:</b> '+esc(step.question.prompt)+' <a href="#prediction">Responder após observar o diagrama</a>.</div>':'';
  const scope=!diag?'<div class="scenario-tag"><strong>'+icon('folder')+esc(f.state.project)+'</strong><span>'+esc(f.state.scope)+'</span></div>':'';
  $('stepContainer').hidden=false;$('resultContainer').hidden=true;
  $('stepContainer').innerHTML='<article class="sheet step-sheet">'+top+scope+questionIntro+(step.hint?'<p class="micro-note">'+icon('info')+' '+esc(step.hint)+'</p>':'')+
- (diag?diagBoard+prediction(step,f): (step.type==='actions'?actionControl(step,f):'')+observation(step,f)+board(step,f)+(step.type==='question'?prediction(step,f):'')+terminal(step,f))+bottom(step,f)+renderNote(m)+'</article>';
+ (diag?diagBoard+prediction(step,f):step.layout==='history'?observation(step,f)+historyStudy(step,f)+'<details class="secondary-tools"><summary>'+icon('terminal')+' Consultas opcionais no terminal</summary>'+terminal(step,f)+'</details>':(step.type==='actions'?actionControl(step,f):'')+observation(step,f)+board(step,f)+(step.type==='question'?prediction(step,f):'')+terminal(step,f))+bottom(step,f)+renderNote(m)+'</article>';
  const nt=$('pedNote');if(nt)nt.addEventListener('toggle',()=>{if(nt.open)openNotes.add(m.id);else openNotes.delete(m.id)});
  const td=$('terminalDetails');if(td)td.addEventListener('toggle',()=>{view.terminalOpen=td.open});
  const ad=$('areasDetails');if(ad)ad.addEventListener('toggle',()=>{view.areasOpen=ad.open});
@@ -384,6 +441,29 @@ function doNext(){
  if(mode!=='teacher'&&!current().done[step.id]){announce('Conclua a etapa antes de avançar.');return;}
  enter(current().cursor+1);
 }
+function panNodeIntoView(node){
+ if(!node)return;
+ const sc=node.closest('.graph-scroll');if(!sc||sc.scrollWidth<=sc.clientWidth)return;
+ const r=node.getBoundingClientRect(),b=sc.getBoundingClientRect();
+ if(r.right>b.right-5)sc.scrollLeft+=r.right-b.right+7;
+ else if(r.left<b.left+5)sc.scrollLeft-=b.left-r.left+7;
+}
+function revealHistoryMessage(id){
+ const el=$(id),nav=document.querySelector('#board .history-nav');
+ if(!el||!nav)return;
+ const r=el.getBoundingClientRect(),h=window.innerHeight;
+ const stacked=window.innerWidth<=840&&h>=500,top=stacked?nav.offsetHeight+12:12;
+ // Confirm/redo are intentional transitions; show the message below the pinned graph.
+ if(r.top<top||r.top+Math.min(r.height,90)>h)window.scrollBy({top:r.top-top,behavior:'instant'});
+}
+function renderInPlace(){
+ const y=window.scrollY,xs=Object.fromEntries([...document.querySelectorAll('#board [data-graph-scroll]')].map(el=>[el.dataset.graphScroll,el.scrollLeft]));
+ const extra=document.querySelector('.secondary-tools')?.open;
+ render();
+ document.querySelectorAll('#board [data-graph-scroll]').forEach(el=>{el.scrollLeft=xs[el.dataset.graphScroll]||0;panNodeIntoView([...el.querySelectorAll('.new-node')].at(-1))});
+ if(extra&&document.querySelector('.secondary-tools'))document.querySelector('.secondary-tools').open=true;
+ window.scrollTo({top:y,behavior:'instant'});
+}
 function doRun(fromInput=false){
  const step=currStep();if(!step||step.type!=='actions')return;
  const old=activeFrame(step),a=step.actions[old.n];if(!a)return;
@@ -393,8 +473,8 @@ function doRun(fromInput=false){
  else if(ev.view?.kind==='conflict'){view.inspector={kind:'work',file:ev.view.file};view.inspectOpen=true;}
  else if(ev.view?.kind==='commit'){view.inspector={kind:'commit',source:ev.view.source,id:ev.view.id,file:E.FS,compare:f.state.commits[ev.view.id].parents[0]||''}}
  else if(a.op.type==='switch'||a.op.type==='branch'||a.op.type==='edit'||a.op.type==='add'||a.op.type==='checkpoint'){if(view.inspectOpen&&view.inspector?.kind==='diff')view.inspectOpen=false;}
- save();render();announce(ev.notice);
- if(fromInput||ev.view?.kind==='diff'||ev.view?.kind==='conflict')focusTo(view.inspectOpen?'inspectorTitle':'observation');else focusTo('observation');
+ save();renderInPlace();announce(ev.notice);
+ if(fromInput)focusTo('terminalTitle',false);else focusTo($('executeStep')?'executeStep':'observation',false);
 }
 function confirm(){
  const step=currStep();if(!step||!view.selection)return;
@@ -407,24 +487,24 @@ function confirm(){
   else if(ev.view?.kind==='diff'){view.inspector={kind:'diff',staged:ev.view.staged};view.inspectOpen=true;}
   else if(ev.view?.kind==='work'){view.inspector={kind:'work',file:ev.view.file};view.inspectOpen=true;}
  }
- save();render();
+ save();if(step.layout==='history')renderInPlace();else render();
  if(step.type==='diagnostic'){announce('Diagnóstico registrado sem nota.');focusTo('feedbackTitle')}
- else{announce((selected===step.question.correct?'Previsão correta. ':'Previsão diferente do resultado. ')+f.event.notice);focusTo('observation')}
+ else{announce((selected===step.question.correct?'Previsão correta. ':'Previsão diferente do resultado. ')+f.event.notice);if(step.layout==='history'){focusTo('feedbackTitle',false);revealHistoryMessage('feedbackTitle')}else focusTo('observation')}
 }
 function doReplay(){
  const step=currStep();if(!step)return;
  P.replay(current(),step);
  resetView(step);if(step.type!=='actions'){view.replay=true;view.selection='';if(step.initialInspector){view.inspector={...step.initialInspector};view.inspectOpen=true;}else view.inspectOpen=false}
- view.console=null;save();render();announce('Simulação reiniciada para revisão. A primeira resposta registrada permanece.');focusTo(step.type==='actions'?'stepTitle':'questionPrompt');
+ view.console=null;save();if(step.layout==='history')renderInPlace();else render();announce('Simulação reiniciada para revisão. A primeira resposta registrada permanece.');focusTo(step.type==='actions'?'stepTitle':'questionPrompt',step.layout!=='history');if(step.layout==='history')revealHistoryMessage('questionPrompt');
 }
-function inspectCommit(source,id){
+function inspectCommit(source,id,trigger){
  const step=currStep(),s=activeFrame(step).state;if(!s||!known(s,source).includes(id))return;
  const commit=s.commits[id],old=view.inspector?.file;
  view.inspector={kind:'commit',source,id,file:old&&Object.hasOwn(commit.tree,old)?old:Object.keys(commit.tree)[0],compare:commit.parents[0]||''};
- view.inspectOpen=true;render();focusTo('inspectorTitle');announce('Inspecionando '+id+'. Não foi alterada a branch.');
+ const before=trigger?.getBoundingClientRect().top;view.inspectOpen=true;updateQuickSlots();if($('inspectionDialog').open){renderInspectionDialog({keepGraph:true});$('inspectDetail').scrollTop=0;}else if(trigger?.isConnected&&before!==undefined){const delta=trigger.getBoundingClientRect().top-before;if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});}announce('Inspecionando '+id+'. Não foi alterada a branch.');
 }
-function inspectArea(kind,file){const s=activeFrame().state;if(!s?.local||!['work','index'].includes(kind)||!E.status(s).some(x=>x.file===file))return;view.inspector={kind,file};view.inspectOpen=true;render();focusTo('inspectorTitle')}
-function query(cmd,input=false){
+function inspectArea(kind,file,trigger){const s=activeFrame().state;if(!s?.local||!['work','index'].includes(kind)||!E.status(s).some(x=>x.file===file))return;view.inspector={kind,file};openInspection(trigger)}
+function query(cmd,input=false,trigger=null){
  const step=currStep(),f=activeFrame(step);if(!step||!f.state)return;
  const normalized=E.normalizeCommand(cmd),next=step.type==='actions'?step.actions[f.n]:null;
  if(input&&next?.command&&E.normalizeCommand(next.command)===normalized){doRun(true);return;}
@@ -433,11 +513,18 @@ function query(cmd,input=false){
    const res=E.apply(f.state,op);view.console={...res,command:normalized};
    if(res.view?.kind==='diff'){view.inspector={kind:'diff',staged:res.view.staged};view.inspectOpen=true}
    if(input)view.terminalOpen=true;
-   render();announce(res.notice);if(res.view?.kind==='diff')focusTo('inspectorTitle');else focusTo('terminalTitle');
+   refreshTerminal(step,f,normalized,input);announce(res.notice);if(res.view?.kind==='diff')openInspection(input?$('terminalInput'):document.querySelector('[data-query="'+CSS.escape(normalized)+'"]'));
  }else{
    view.console={command:normalized,output:'Comando indisponível neste passo do simulador. Nenhum estado foi alterado. '+(next?.command?'Ação guiada: '+next.command:'Use as consultas oferecidas ou responda à previsão.'),notice:'Entrada não executada.',error:true};
-   view.terminalOpen=true;render();announce('Comando não executado. O ambiente é fictício e aceita apenas as ações previstas.');focusTo('terminalTitle');
+   view.terminalOpen=true;refreshTerminal(step,f,normalized,input);announce('Comando não executado. O ambiente é fictício e aceita apenas as ações previstas.');
  }
+}
+function refreshTerminal(step,f,command,input){
+ const old=document.querySelector('.terminal');if(!old)return;
+ const y=window.scrollY;old.outerHTML=terminal(step,f);
+ const td=$('terminalDetails');if(td)td.addEventListener('toggle',()=>{view.terminalOpen=td.open});
+ const el=input?$('terminalInput'):[...document.querySelectorAll('[data-query]')].find(x=>x.dataset.query===command);
+ el?.focus({preventScroll:true});window.scrollTo({top:y,behavior:'instant'});
 }
 function showDialog(id){const d=$(id);if(d&&!d.open)d.showModal()}
 function closeDialog(id){const d=$(id);if(d?.open)d.close()}
@@ -514,27 +601,39 @@ document.addEventListener('click',e=>{
    const first=P.firstIncomplete(current()),next=C.steps.findIndex((s,i)=>s.mission===m&&!current().done[s.id]&&i<=first);
    enter(next>=0?next:idx);
   }}return;}
- if(b.dataset.commit){inspectCommit(b.dataset.source,b.dataset.commit);return;}
- if(b.dataset.area){inspectArea(b.dataset.area,b.dataset.file);return;}
- if(b.dataset.query){query(b.dataset.query);return;}
+ if(b.dataset.commit){inspectCommit(b.dataset.source,b.dataset.commit,b);return;}
+ if(b.dataset.area){inspectArea(b.dataset.area,b.dataset.file,b);return;}
+ if(b.dataset.query){query(b.dataset.query,false,b);return;}
  if(b.dataset.reviewQ){const idx=qSteps.get(b.dataset.reviewQ);if(idx!==undefined)enter(idx);return;}
  const act=b.dataset.action;
  if(!act)return;
  if(act==='next')doNext();else if(act==='prev')enter(Math.max(0,current().cursor-1));else if(act==='run')doRun();
  else if(act==='confirm')confirm();else if(act==='replay')doReplay();else if(act==='home')home();
- else if(act==='inspect-default'){const s=activeFrame().state;if(!s)return;if(!view.inspector)view.inspector=initialInspector(currStep());view.inspectOpen=true;render();focusTo('inspectorTitle');}
- else if(act==='close-inspector'){view.inspectOpen=false;render();focusTo('boardTitle')}
- else if(act==='prdiff'){view.inspector={kind:'prdiff'};view.inspectOpen=true;render();focusTo('inspectorTitle')}
- else if(act==='draft'){view.inspector={kind:'draft'};view.inspectOpen=true;render();focusTo('inspectorTitle')}
+ else if(act==='inspect-default'){const s=activeFrame().state;if(!s)return;if(!view.inspector)view.inspector=initialInspector(currStep());openInspection(b);}
+ else if(act==='open-inspection'){openInspection(b)}
+ else if(act==='event-detail'){const v=activeFrame().event?.view;if(!v)return;view.inspector=v.kind==='diff'?{kind:'diff',staged:v.staged}:{kind:'work',file:v.file};openInspection(b)}
+ else if(act==='prdiff'){view.inspector={kind:'prdiff'};openInspection(b)}
+ else if(act==='draft'){view.inspector={kind:'draft'};openInspection(b)}
  else if(act==='go-feedback')focusTo('feedbackTitle');else if(act==='open-pdf')openPdf();
 });
 $('stepContainer').addEventListener('change',e=>{
  const t=e.target;
  if(t.name==='prediction'){view.selection=t.value;if($('confirmPrediction'))$('confirmPrediction').disabled=false;}
- else if(t.id==='inspectFile'||t.id==='inspectCompare'){
-   if(view.inspector?.kind!=='commit')return;
-   view.inspector[t.id==='inspectFile'?'file':'compare']=t.value;render();focusTo(t.id,false);
+});
+$('inspectionDialog').addEventListener('change',e=>{
+ const t=e.target;if((t.id==='inspectFile'||t.id==='inspectCompare')&&view.inspector?.kind==='commit'){
+  const id=t.id;view.inspector[id==='inspectFile'?'file':'compare']=t.value;renderInspectionDialog({keepGraph:true});focusTo(id,false);
  }
+});
+$('inspectionDialog').addEventListener('close',()=>{
+ // Keep both scroll position and focus where the learner was. A quick-slot may
+ // have been rebuilt while exploring a different commit, so use its replacement.
+ let b=lastInspectTrigger;
+ if(b&&!b.isConnected&&b.dataset.action==='open-inspection')b=document.querySelector('#board [data-quick-source="'+lastInspectSource+'"] [data-action="open-inspection"]');
+ if(b?.isConnected)b.focus({preventScroll:true});
+ else (document.querySelector('#board [data-action="inspect-default"]')||document.querySelector('#board [data-commit][aria-pressed="true"]'))?.focus({preventScroll:true});
+ window.scrollTo({top:inspectionPageY,behavior:'instant'});
+ lastInspectTrigger=null;
 });
 $('stepContainer').addEventListener('submit',e=>{if(e.target.id==='terminalForm'){e.preventDefault();query($('terminalInput').value,true);}});
 if(location.protocol==='file:')document.querySelectorAll('.offline-download').forEach(el=>el.hidden=true);
