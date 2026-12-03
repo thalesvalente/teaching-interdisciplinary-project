@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Aula 11 de PPI I: aprenda Git e versionamento com diagramas dinâmicos, comandos fictícios e feedback formativo.">
+<title>Aula 11 · Git e versionamento de código · PPI I</title>
+<link rel="stylesheet" href="estilo.css?v=1.0.0">
+<script defer src="../aula-10-diagrama-de-classes/pdf-lib.min.js"></script>
+<script defer src="engine.js?v=1.0.0"></script>
+<script defer src="content.js?v=1.0.0"></script>
+<script defer src="progress.js?v=1.0.0"></script>
+<script defer src="pdf-report.js?v=1.0.0"></script>
+<script defer src="app.js?v=1.0.0"></script>
+</head>
+<body>
+<a href="#main" class="skip-link">Pular para o conteúdo</a>
+<header class="topbar">
+ <div class="wrap brand-row">
+   <a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">IF</span><span><b>IFMA · PPI I</b><small>Campus Itapecuru-Mirim</small></span></a>
+   <nav class="top-controls" aria-label="Ações da aula">
+     <a class="link-pill" href="../../"><span data-icon="home"></span> Portal</a>
+     <a id="docLink" class="link-pill" href="pedagogia.html" target="_blank" rel="noopener"><span data-icon="book"></span> Guia pedagógico<span class="sr-only"> (abre em nova aba)</span></a>
+     <button type="button" id="modeToggle" class="quiet" aria-pressed="false"><span data-icon="projector"></span><span id="modeText">Modo professor</span></button>
+     <button type="button" id="motionToggle" class="quiet" aria-pressed="false"><span data-icon="motion"></span><span id="motionText">Reduzir animações</span></button>
+   </nav>
+ </div>
+</header>
+<div class="sim-banner" role="note"><div class="wrap"><span data-icon="flask"></span><b>Ambiente 100% fictício.</b> Os comandos são simulados no navegador. Nenhum Git real, GitHub, arquivo, conta ou terminal do seu dispositivo é utilizado.</div></div>
+<main class="wrap" id="main">
+ <noscript><section class="sheet"><h1>Ative o JavaScript para o simulador</h1><p>Se não puder ativá-lo, use o <a href="cartoes.html">roteiro de cartões de leitura e previsão</a> ou o <a href="pedagogia.html">guia pedagógico</a>.</p></section></noscript>
+ <section id="home" class="home">
+   <div class="hero">
+     <div class="hero-text">
+       <p class="eyebrow"><span class="pill green">AULA 11</span> LABORATÓRIO VIVO · PPI I</p>
+       <h1>Git e versionamento<br class="desktop-br"> de código</h1>
+       <p class="hero-lead">Do computador à nuvem. Veja os commits surgirem, compare versões, acompanhe branches e descubra como dois colegas colaboram sem perder o histórico.</p>
+       <div class="hero-metrics"><span><span data-icon="clock"></span>50 min</span><span><span data-icon="route"></span>6 missões</span><span><span data-icon="check"></span>10 questões formativas</span></div>
+       <div class="hero-actions"><button type="button" id="start" class="primary large">Começar percurso <span data-icon="arrow-right"></span></button><button type="button" id="startTeacher" class="secondary large"><span data-icon="projector"></span> Apresentar à turma</button></div>
+       <p id="resumeHint" class="small muted"></p>
+     </div>
+     <div class="hero-demo" aria-label="Ilustração: commit C2 existe no computador, ainda não foi publicado no GitHub">
+       <div class="mini-card local"><div class="mini-heading"><span data-icon="monitor" class="big-icon"></span><div><b>Computador · Ana</b><small>Git local</small></div><span class="pill blue">main → C2</span></div><div class="mini-track"><span>C1</span><i></i><span class="fresh">C2</span></div></div>
+       <div class="mini-transfer"><span data-icon="arrow-down"></span><div><b>1 commit ainda não enviado</b><code>git push origin main</code></div></div>
+       <div class="mini-card remote"><div class="mini-heading"><span data-icon="cloud" class="big-icon"></span><div><b>GitHub fictício</b><small>Repositório remoto</small></div><span class="pill green">main → C1</span></div><div class="mini-track"><span>C1</span><i class="ghost"></i><span class="ghost-node">?</span></div></div>
+       <p class="small muted"><b>Registrar não é enviar.</b> A aula mostra em qual ambiente cada versão está.</p>
+     </div>
+   </div>
+   <section class="sheet home-outline" aria-labelledby="outlineTitle">
+     <div class="section-heading"><div><p class="eyebrow">SEU PERCURSO</p><h2 id="outlineTitle">Aprender fazendo</h2><p class="muted">Antes de executar, imagine o resultado. Depois, observe e explique.</p></div><span class="pill neutral">4 min de abertura + 43 min de missões + 3 min de síntese</span></div>
+     <div class="poe-intro"><div><span data-icon="brain"></span><b>Prever</b><small>Escolha o que acredita que vai acontecer.</small></div><span data-icon="arrow-right" class="poe-arrow"></span><div><span data-icon="eye"></span><b>Observar</b><small>Execute e acompanhe o diagrama.</small></div><span data-icon="arrow-right" class="poe-arrow"></span><div><span data-icon="bulb"></span><b>Explicar</b><small>Compare sua previsão com a explicação.</small></div></div>
+     <div class="home-missions" id="homeMissions"></div>
+   </section>
+   <section class="sheet resources"><div><h2>Materiais de apoio</h2><p>Abra o guia pedagógico para consultar objetivos, metodologia, evidências, referências científicas e critérios de acompanhamento. Para estudar sem conexão, baixe o pacote e descompacte antes de abrir <code>index.html</code>.</p></div><div class="resource-links"><a class="secondary" href="pedagogia.html" target="_blank" rel="noopener"><span data-icon="book"></span> Guia docente e pedagógico</a><a class="secondary" href="cartoes.html"><span data-icon="file"></span> Cartões de leitura e previsão</a><a class="secondary offline-download" href="aula11-offline.zip" download><span data-icon="download"></span> Baixar aula offline (.zip)</a></div></section>
+ </section>
+ <section id="workbench" hidden>
+   <div class="workspace-bar"><div class="workspace-controls"><button type="button" id="backHome" class="quiet"><span data-icon="arrow-left"></span> Início</button><span id="modeBadge" class="pill blue">Modo estudante</span><button type="button" class="quiet" id="glossaryBtn"><span data-icon="book"></span> Glossário</button><button type="button" class="quiet" id="resetBtn"><span data-icon="rotate"></span> Reiniciar percurso</button></div><div id="progressInfo" aria-label="Progresso formativo"></div></div>
+   <nav id="missionNav" aria-label="Missões e síntese" class="mission-nav"></nav>
+   <div id="teacherJump" class="teacher-jump" hidden><label for="jumpSelect">Ir diretamente a uma etapa (modo professor)</label><select id="jumpSelect"></select><div class="teacher-timer" aria-label="Cronômetro indicativo"><span><b id="teacherClock">50:00</b> · tempo de referência</span><button type="button" id="timerToggle" class="secondary">Iniciar tempo</button><button type="button" id="timerReset" class="quiet">Voltar a 50 min</button></div><p class="small muted">Você pode conduzir a turma, pausar e revelar o resultado após a discussão. A projeção não registra desempenho do estudante.</p></div>
+   <div id="stepContainer"></div>
+   <div id="resultContainer" hidden></div>
+   <p id="persistenceHint" class="small muted persistence"></p>
+ </section>
+ <div id="announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+</main>
+<dialog id="glossaryDialog" aria-labelledby="glossaryTitle"><div class="dialog-inner"><header class="dialog-head"><div><p class="eyebrow">CONSULTA</p><h2 id="glossaryTitle">Glossário Git</h2></div><button type="button" data-close="glossaryDialog" class="quiet">Fechar</button></header><dl id="glossaryList" class="glossary-list"></dl></div></dialog>
+<dialog id="resetDialog" aria-labelledby="resetTitle"><div class="dialog-inner small-dialog"><header class="dialog-head"><h2 id="resetTitle">Começar um novo percurso?</h2><button type="button" data-close="resetDialog" class="quiet">Fechar</button></header><p>Isso apaga apenas o progresso formativo deste modo neste navegador. Os outros materiais e arquivos não serão alterados.</p><p>Para experimentar outra vez sem perder o resultado inicial, use “Repetir simulação” ou “Revisar previsão” na etapa.</p><div class="button-row"><button type="button" data-close="resetDialog" class="secondary">Cancelar</button><button type="button" id="confirmReset" class="danger-button">Reiniciar este percurso</button></div></div></dialog>
+<dialog id="pdfDialog" aria-labelledby="pdfTitle"><div class="dialog-inner"><header class="dialog-head"><div><p class="eyebrow">COMPROVANTE FORMATIVO · A4</p><h2 id="pdfTitle">Gerar comprovante PDF</h2></div><button type="button" data-close="pdfDialog" class="quiet">Fechar</button></header><p>Escolha se deseja identificar os participantes. O documento é gerado no dispositivo, não é enviado automaticamente e não comprova execução do Git real.</p><fieldset class="choice-list id-options"><legend>Identificação opcional</legend><label class="radio-option"><input type="radio" name="idMode" value="anon" checked><span>Sem identificação (anônimo)</span></label><label class="radio-option"><input type="radio" name="idMode" value="identified"><span>Identificar integrantes</span></label></fieldset><div id="membersPanel" hidden><p class="small muted">Apenas use os dados se a entrega for solicitada pelo professor. Os nomes e matrículas não são armazenados no progresso.</p><div id="memberRows"></div><button type="button" id="addMember" class="secondary"><span data-icon="plus"></span> Adicionar integrante</button></div><p id="pdfError" role="alert" class="error-msg" hidden></p><div class="button-row"><button type="button" data-close="pdfDialog" class="secondary">Cancelar</button><button type="button" id="buildPdf" class="primary"><span data-icon="download"></span> Baixar comprovante</button></div></div></dialog>
+<footer class="footer"><div class="wrap"><b>IFMA · Prática Profissional Integrada I · Aula 11</b><span>Laboratório fictício, sem integração real · v1.0.0</span><a href="pedagogia.html" target="_blank" rel="noopener">Fundamentação pedagógica e referências</a></div></footer>
+</body>
+</html>
